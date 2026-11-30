@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="960" height="72" fill="#0B1F3A"/>
+  <rect x="24" y="18" width="128" height="36" rx="4" fill="#38BDF8"/>
+  <text x="88" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="#0B1F3A">FRM/CC/06 v02</text>
+  <text x="168" y="34" font-family="Arial, sans-serif" font-weight="bold" font-size="18" fill="#FFFFFF">GPV LANKA — CONFORMAL COATING (CC) VISUAL PARAMETER GUIDE</text>
+  <text x="168" y="54" font-family="Arial, sans-serif" font-size="12" fill="#CBD5E1">STANDARD REFERENCE SHEET FOR ASYMTEK, MIXING RATIOS, PI COATING &amp; WASHING</text>
+
+  <!-- Box 1: Mixing Ratios -->
+  <rect x="24" y="92" width="292" height="240" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="92" width="292" height="34" rx="8" fill="#EFF6FF"/>
+  <rect x="24" y="118" width="292" height="8" fill="#EFF6FF"/>
+  <text x="38" y="114" font-family="Arial, sans-serif" font-weight="bold" font-size="12.5" fill="#0B1F3A">MANUAL &amp; MACHINE MIXING SPECS</text>
+  <rect x="40" y="140" width="260" height="80" rx="5" fill="#F8FAFC" stroke="#93C5FD"/>
+  <text x="52" y="160" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#1E3A8A">MANUAL MIXING</text>
+  <text x="52" y="180" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Resin : Hardener = 50 : 7</text>
+  <text x="52" y="198" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Mixing Time: 3 min. | Check Resin Expiry</text>
+
+  <rect x="40" y="232" width="260" height="86" rx="5" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="52" y="252" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#166534">MACHINE MIXING</text>
+  <text x="52" y="272" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Resin : Hardener = 4 : 1</text>
+  <text x="52" y="290" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Verify MES Scan &amp; Destructive Test</text>
+  <text x="52" y="306" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Sample check Hardener + Expiry Valid</text>
+
+  <!-- Box 2: Asymtek Machine -->
+  <rect x="334" y="92" width="292" height="240" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="334" y="92" width="292" height="34" rx="8" fill="#FEF3C7"/>
+  <rect x="334" y="118" width="292" height="8" fill="#FEF3C7"/>
+  <text x="348" y="114" font-family="Arial, sans-serif" font-weight="bold" font-size="12.5" fill="#0B1F3A">ASYMTEK MACHINE &amp; ENVIRONMENT</text>
+  <rect x="350" y="140" width="124" height="82" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="412" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#92400E">PRESSURE</text>
+  <text x="412" y="194" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#B45309">90 PSI</text>
+  <text x="412" y="212" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#78350F">Lacquering Area Check</text>
+
+  <rect x="486" y="140" width="124" height="82" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="548" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#1E40AF">TEMP &amp; RH</text>
+  <text x="548" y="189" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#1D4ED8">22–27°C</text>
+  <text x="548" y="209" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="#1D4ED8">&lt; 70% RH</text>
+
+  <text x="350" y="246" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#0B1F3A">VERIFY ON ASYMTEK LINE:</text>
+  <text x="350" y="266" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Correct program loaded for Article</text>
+  <text x="350" y="284" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Humiseal viscosity &amp; expiry date</text>
+  <text x="350" y="302" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Maintenance log &amp; Rework drawing</text>
+
+  <!-- Box 3: PI Coating & White Bonding -->
+  <rect x="644" y="92" width="292" height="240" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="644" y="92" width="292" height="34" rx="8" fill="#F3E8FF"/>
+  <rect x="644" y="118" width="292" height="8" fill="#F3E8FF"/>
+  <text x="658" y="114" font-family="Arial, sans-serif" font-weight="bold" font-size="12.5" fill="#0B1F3A">PI COATING &amp; WHITE BONDING</text>
+  <rect x="660" y="140" width="260" height="82" rx="5" fill="#FAF5FF" stroke="#C084FC"/>
+  <text x="672" y="160" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#6B21A8">PI COATING &amp; V13070</text>
+  <text x="672" y="180" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Pre-coating PCB washing + Contamination log</text>
+  <text x="672" y="198" font-family="Arial, sans-serif" font-size="11" fill="#334155">• V13070 thinner &amp; lacquer viscosity/expiry</text>
+  <text x="672" y="214" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Curing oven profile verified</text>
+
+  <rect x="660" y="234" width="260" height="84" rx="5" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="672" y="254" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#0B1F3A">WHITE BONDING &amp; VISUAL</text>
+  <text x="672" y="274" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Teroson bond expiry &amp; VAF Area/Position</text>
+  <text x="672" y="292" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Connector pin check per VAF + Sticker check</text>
+  <text x="672" y="308" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Housing assembly gluing ratio &amp; timing</text>
+
+  <!-- Bottom Strip: General ESD, PPE & Washing -->
+  <rect x="24" y="352" width="912" height="264" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="352" width="912" height="34" rx="8" fill="#0B1F3A"/>
+  <rect x="24" y="378" width="912" height="8" fill="#0B1F3A"/>
+  <text x="40" y="374" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#FFFFFF">GENERAL COMPLIANCE, WASHING &amp; 5S AUDIT CHECKPOINTS (FRM/CC/06)</text>
+
+  <rect x="44" y="404" width="424" height="192" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="60" y="428" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#0B1F3A">GENERAL STATION REQUIREMENTS</text>
+  <text x="60" y="452" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">1. ESD/MSD Handling: Shoe, Coat, Wrist band, Gloves, Cap, Pen</text>
+  <text x="60" y="474" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">2. Use of PPE's enforced (Safety glasses, fume mask, nitrile gloves)</text>
+  <text x="60" y="496" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">3. VAF referring &amp; evidence present at operator station</text>
+  <text x="60" y="518" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">4. AOI program active + Rework sample &amp; drawing available</text>
+  <text x="60" y="540" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">5. Operator EPF verified &amp; certified on department Skill Matrix</text>
+  <text x="60" y="574" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#1D4ED8">RECORD HEADER: Date | Start/End Time | Auditor EPF # | Article</text>
+
+  <rect x="492" y="404" width="424" height="192" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="508" y="428" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#0B1F3A">PCB WASHING &amp; 5S FINDINGS</text>
+  <text x="508" y="452" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">• Packing &amp; handling method suitable for product type</text>
+  <text x="508" y="474" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">• Correct product verification prior to wash stage</text>
+  <text x="508" y="496" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">• Hand washing &amp; machine washing parameters followed</text>
+  <text x="508" y="518" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">• Bath / rinse temperature within documented specification</text>
+  <text x="508" y="540" font-family="Arial, sans-serif" font-size="11.5" fill="#334155">• Log all 5S observations in dedicated multi-row 5S Findings table</text>
+  <text x="508" y="574" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#047857">NON-CONFORMANCES LOGGED DIRECTLY TO CC RESOLUTION PORTAL</text>
+</svg>

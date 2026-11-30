@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <defs>
+    <linearGradient id="headerBg2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A5F"/>
+    </linearGradient>
+    <pattern id="grid2" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E2E8F0" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="640" fill="#F8FAFC"/>
+  <rect width="960" height="640" fill="url(#grid2)" opacity="0.5"/>
+
+  <!-- Top Header -->
+  <rect x="0" y="0" width="960" height="72" fill="url(#headerBg2)"/>
+  <rect x="24" y="18" width="110" height="36" rx="4" fill="#38BDF8"/>
+  <text x="79" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#0B1F3A">REF STD-02</text>
+  <text x="152" y="34" font-family="Arial, sans-serif" font-weight="bold" font-size="19" fill="#FFFFFF">GPV LANKA — PROCESS CONTROL, CALIBRATION &amp; TRACEABILITY GUIDE</text>
+  <text x="152" y="54" font-family="Arial, sans-serif" font-size="12" fill="#CBD5E1">DOC: QMS-AUD-REF-02 | IPC-A-610 / IPC-WHMA-A-620 / ISO 9001:2015 VERIFICATION</text>
+
+  <!-- Card 1: Calibration & Equipment Verification -->
+  <rect x="24" y="92" width="290" height="260" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="92" width="290" height="36" rx="8" fill="#EFF6FF"/>
+  <rect x="24" y="120" width="290" height="8" fill="#EFF6FF"/>
+  <text x="38" y="116" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#0B1F3A">1. CALIBRATION STICKER CHECK</text>
+
+  <!-- Calibration Tag Mockup -->
+  <rect x="44" y="144" width="250" height="106" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <rect x="44" y="144" width="250" height="26" rx="5" fill="#10B981"/>
+  <text x="169" y="162" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">CALIBRATED — VALID FOR USE</text>
+  <text x="58" y="190" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#065F46">ASSET ID: GPV-CAL-0482</text>
+  <text x="58" y="210" font-family="Arial, sans-serif" font-size="11" fill="#064E3B">CAL DATE: 2026-09-15</text>
+  <text x="58" y="228" font-family="Arial, sans-serif" font-size="11" fill="#064E3B">DUE DATE: 2027-09-15 (NOT EXPIRED)</text>
+  <text x="58" y="244" font-family="Arial, sans-serif" font-size="10" fill="#047857">Applies to: Torque drivers, Soldering irons, Meters</text>
+
+  <text x="44" y="274" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#0B1F3A">VERIFY ON AUDIT FLOOR:</text>
+  <text x="44" y="294" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Sticker legible &amp; within Due Date</text>
+  <text x="44" y="312" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Calibration seal unbroken</text>
+  <text x="44" y="330" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Out-of-cal units locked in quarantine</text>
+
+  <!-- Card 2: Work Instructions & First Article -->
+  <rect x="335" y="92" width="290" height="260" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="335" y="92" width="290" height="36" rx="8" fill="#FEF3C7"/>
+  <rect x="335" y="120" width="290" height="8" fill="#FEF3C7"/>
+  <text x="349" y="116" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#0B1F3A">2. DOCUMENT &amp; REVISION CONTROL</text>
+
+  <rect x="355" y="144" width="250" height="106" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="369" y="166" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#92400E">WORK INSTRUCTION (WI) AT STATION</text>
+  <line x1="369" y1="174" x2="591" y2="174" stroke="#FCD34D"/>
+  <text x="369" y="192" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• Controlled Stamp / Active Rev Matches ERP</text>
+  <text x="369" y="210" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• First-Article Inspection (FAI) Signed</text>
+  <text x="369" y="228" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• No handwritten unapproved markups</text>
+  <text x="369" y="244" font-family="Arial, sans-serif" font-weight="bold" font-size="10" fill="#B45309">GOLDEN SAMPLE TAGGED &amp; CURRENT</text>
+
+  <text x="355" y="274" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#0B1F3A">CHECK PARAMETER LOGS:</text>
+  <text x="355" y="294" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Reflow / Wave / Crimp height logged</text>
+  <text x="355" y="312" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Operator certified on training matrix</text>
+  <text x="355" y="330" font-family="Arial, sans-serif" font-size="11" fill="#334155">• ECO changes implemented per date</text>
+
+  <!-- Card 3: Material Traceability & Reject Quarantine -->
+  <rect x="646" y="92" width="290" height="260" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="646" y="92" width="290" height="36" rx="8" fill="#FEF2F2"/>
+  <rect x="646" y="120" width="290" height="8" fill="#FEF2F2"/>
+  <text x="660" y="116" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#0B1F3A">3. TRACEABILITY &amp; REJECT CONTROL</text>
+
+  <!-- Red Reject Bin vs Green Pass Bin -->
+  <rect x="666" y="144" width="118" height="106" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="2"/>
+  <text x="725" y="168" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#991B1B">RED REJECT BIN</text>
+  <text x="725" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#7F1D1D">Locked / Covered</text>
+  <text x="725" y="204" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#7F1D1D">NC Tag Attached</text>
+  <text x="725" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#7F1D1D">Defect + Qty + Date</text>
+  <text x="725" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="9.5" fill="#B91C1C">ISOLATED FROM WIP</text>
+
+  <rect x="798" y="144" width="118" height="106" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="857" y="168" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="11.5" fill="#1E40AF">MSD / FIFO BIN</text>
+  <text x="857" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1E3A8A">MSL Floor Life Log</text>
+  <text x="857" y="204" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1E3A8A">Dry Cabinet &lt; 5% RH</text>
+  <text x="857" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1E3A8A">Lot / Reel Barcode</text>
+  <text x="857" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="9.5" fill="#1D4ED8">IPC/JEDEC J-STD-033</text>
+
+  <text x="666" y="274" font-family="Arial, sans-serif" font-weight="bold" font-size="11" fill="#0B1F3A">MATERIAL SEGREGATION:</text>
+  <text x="666" y="294" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Zero unlabeled loose reels or components</text>
+  <text x="666" y="312" font-family="Arial, sans-serif" font-size="11" fill="#334155">• Solder paste thaw/exposure time tracked</text>
+  <text x="666" y="330" font-family="Arial, sans-serif" font-size="11" fill="#334155">• IQC Hold/Pass stickers clearly affixed</text>
+
+  <!-- Bottom Visual Matrix: IPC & Process Tolerance Reference -->
+  <rect x="24" y="372" width="912" height="244" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="372" width="912" height="36" rx="8" fill="#0B1F3A"/>
+  <rect x="24" y="400" width="912" height="8" fill="#0B1F3A"/>
+  <text x="40" y="395" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="#FFFFFF">4. VISUAL ACCEPTANCE &amp; SEVERITY CLASSIFICATION GUIDE FOR AUDITORS</text>
+
+  <!-- 3 Severity Boxes -->
+  <rect x="44" y="426" width="276" height="170" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="44" y="426" width="276" height="28" rx="5" fill="#F59E0B"/>
+  <text x="182" y="445" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">MINOR NON-CONFORMANCE</text>
+  <text x="58" y="476" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• Isolated 5S housekeeping gap</text>
+  <text x="58" y="496" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• Missing bin label (part still traceable)</text>
+  <text x="58" y="516" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• Tool misplaced from shadow board</text>
+  <text x="58" y="536" font-family="Arial, sans-serif" font-size="11" fill="#78350F">• Dust or minor floor tape wear</text>
+  <text x="58" y="576" font-family="Arial, sans-serif" font-weight="bold" font-size="10.5" fill="#B45309">SLA: Department CAPA within 7 Days</text>
+
+  <rect x="342" y="426" width="276" height="170" rx="6" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.5"/>
+  <rect x="342" y="426" width="276" height="28" rx="5" fill="#EA580C"/>
+  <text x="480" y="445" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">MAJOR NON-CONFORMANCE</text>
+  <text x="356" y="476" font-family="Arial, sans-serif" font-size="11" fill="#7C2D12">• Outdated Work Instruction revision</text>
+  <text x="356" y="496" font-family="Arial, sans-serif" font-size="11" fill="#7C2D12">• Unrecorded ESD wrist strap test</text>
+  <text x="356" y="516" font-family="Arial, sans-serif" font-size="11" fill="#7C2D12">• Missing First-Article Inspection signoff</text>
+  <text x="356" y="536" font-family="Arial, sans-serif" font-size="11" fill="#7C2D12">• Unlabeled chemical / expired paste</text>
+  <text x="356" y="576" font-family="Arial, sans-serif" font-weight="bold" font-size="10.5" fill="#C2410C">SLA: Containment 24h / CAPA 3 Days</text>
+
+  <rect x="640" y="426" width="276" height="170" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="640" y="426" width="276" height="28" rx="5" fill="#DC2626"/>
+  <text x="778" y="445" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#FFFFFF">CRITICAL NON-CONFORMANCE</text>
+  <text x="654" y="476" font-family="Arial, sans-serif" font-size="11" fill="#7F1D1D">• Expired calibration on active test jig</text>
+  <text x="654" y="496" font-family="Arial, sans-serif" font-size="11" fill="#7F1D1D">• Mixing Reject / Hold parts with Good WIP</text>
+  <text x="654" y="516" font-family="Arial, sans-serif" font-size="11" fill="#7F1D1D">• Blocked fire exit / electrical safety hazard</text>
+  <text x="654" y="536" font-family="Arial, sans-serif" font-size="11" fill="#7F1D1D">• Handling MSL/ESD PCBAs without grounding</text>
+  <text x="654" y="576" font-family="Arial, sans-serif" font-weight="bold" font-size="10.5" fill="#991B1B">SLA: IMMEDIATE LINE STOP &amp; ESCALATION</text>
+</svg>
