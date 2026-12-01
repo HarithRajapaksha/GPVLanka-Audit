@@ -587,6 +587,17 @@ function createUsers(): User[] {
       epfNumber: "EPF-4187",
       createdAt: "2026-01-12",
     },
+    {
+      id: "usr-pcba-hod",
+      name: "Ajith Bandara (Multi-Dept HOD)",
+      username: "pcba_hod",
+      password: "1234",
+      role: "Department Head",
+      department: "CC",
+      departments: ["CC", "SMT", "THT"],
+      epfNumber: "EPF-2050",
+      createdAt: "2026-01-14",
+    },
   ];
 
   const customDeptNames: Partial<

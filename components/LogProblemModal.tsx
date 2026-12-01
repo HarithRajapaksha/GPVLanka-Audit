@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useAudit } from "@/context/AuditContext";
 import { DEPARTMENTS } from "@/lib/constants";
 import { DepartmentCode, ProblemPhoto, ProblemSeverity } from "@/lib/types";
@@ -44,7 +44,7 @@ export function LogProblemModal({
       title,
       description,
       severity,
-      areaOrLine: areaOrLine || `${department} Shop Floor`,
+      areaOrLine: areaOrLine || `${department} Area`,
       linkedQuestionCode: linkedQuestionCode || undefined,
       itemCode: itemCode || undefined,
       photos,
@@ -60,30 +60,25 @@ export function LogProblemModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#0B1F3A] px-5 py-3.5 text-white">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-300" />
-            <h3 className="text-sm font-semibold">
-              Log Audit Problem / Non-Conformance
-            </h3>
-          </div>
+        <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3.5 text-white">
+          <h3 className="text-sm font-semibold">Add Audit Problem</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="p-1 text-slate-300 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto p-5">
+        <form onSubmit={handleSubmit} className="space-y-3.5 overflow-y-auto p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -95,7 +90,7 @@ export function LogProblemModal({
                   setDepartment(e.target.value as DepartmentCode);
                   setLinkedQuestionCode("");
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 {availableDepartments.map((d) => (
                   <option key={d.code} value={d.code}>
@@ -107,30 +102,30 @@ export function LogProblemModal({
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Severity *
+                How serious? *
               </label>
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as ProblemSeverity)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                <option value="Minor">Minor</option>
-                <option value="Major">Major</option>
-                <option value="Critical">Critical</option>
+                <option value="Minor">Minor (Small)</option>
+                <option value="Major">Major (Medium)</option>
+                <option value="Critical">Critical (Urgent)</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Problem Title / Finding Summary *
+              What is the problem? *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Asymtek air pressure below 90Psi specification"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+              placeholder="Short problem title"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               required
             />
           </div>
@@ -138,41 +133,41 @@ export function LogProblemModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Station / Area
+                Where? (Line / Area)
               </label>
               <input
                 type="text"
                 value={areaOrLine}
                 onChange={(e) => setAreaOrLine(e.target.value)}
-                placeholder="e.g., Booth #1 / Line 2"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+                placeholder="e.g. Line 1"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Item Code / Article
+                Item Code
               </label>
               <input
                 type="text"
                 value={itemCode}
                 onChange={(e) => setItemCode(e.target.value)}
-                placeholder="e.g., GPV-CC-44108"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+                placeholder="Optional"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Checklist Item Ref
+                Question #
               </label>
               <select
                 value={linkedQuestionCode}
                 onChange={(e) => setLinkedQuestionCode(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                <option value="">General Observation</option>
+                <option value="">General</option>
                 {deptQuestions.map((q) => (
                   <option key={q.id} value={q.code}>
-                    {q.code} — {q.question.slice(0, 32)}
+                    {q.code}
                   </option>
                 ))}
               </select>
@@ -181,14 +176,14 @@ export function LogProblemModal({
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Detailed Observation &amp; Evidence *
+              Details *
             </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe exact non-conformance, measured value vs specification tolerance, and operator/station evidence..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#0B1F3A]"
+              placeholder="Explain what went wrong..."
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
               required
             />
           </div>
@@ -199,16 +194,16 @@ export function LogProblemModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#14335C]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
             >
-              <Plus className="h-3.5 w-3.5" />
-              Submit Audit Problem
+              <Plus className="h-4 w-4" />
+              Save Problem
             </button>
           </div>
         </form>

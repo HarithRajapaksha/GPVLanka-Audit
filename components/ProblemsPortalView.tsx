@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Eye,
   Lock,
-  PlusCircle,
+  Plus,
   Search,
   Wrench,
   X,
@@ -17,9 +17,10 @@ import {
   DEPARTMENT_MAP,
 } from "@/lib/constants";
 import {
-  canLogProblems,
+  canDirectLogInProblemsPortal,
   canSubmitSolution,
   canViewAllDepartments,
+  getUserDepartments,
   isAuditorRole,
   isReadOnlyEngineer,
 } from "@/lib/permissions";
@@ -44,7 +45,14 @@ export function ProblemsPortalView({
   const isAud = currentUser ? isAuditorRole(currentUser.role) : false;
   const isEngineer = currentUser ? isReadOnlyEngineer(currentUser.role) : false;
   const allowResolve = currentUser ? canSubmitSolution(currentUser.role) : false;
-  const allowLog = currentUser ? canLogProblems(currentUser.role) : false;
+  const allowLog = currentUser
+    ? canDirectLogInProblemsPortal(currentUser.role)
+    : false;
+
+  const userDepts = useMemo(
+    () => getUserDepartments(currentUser),
+    [currentUser]
+  );
 
   const auditorAssignedDepts = useMemo(() => {
     if (!currentUser || !isAud) return [];
@@ -91,14 +99,33 @@ export function ProblemsPortalView({
           p.reportedByUserId === currentUser.id
       );
     }
-    return state.problems.filter(
-      (p) => p.department === currentUser.department
-    );
-  }, [currentUser, isLeader, isAud, state.problems, auditorAssignedDepts]);
+    return state.problems.filter((p) => userDepts.includes(p.department));
+  }, [
+    currentUser,
+    isLeader,
+    isAud,
+    state.problems,
+    auditorAssignedDepts,
+    userDepts,
+  ]);
+
+  const showDeptFilterDropdown = isLeader || isAud || userDepts.length > 1;
+
+  const selectableDepts = useMemo(() => {
+    if (isLeader) return DEPARTMENTS;
+    if (isAud) {
+      return DEPARTMENTS.filter((d) => auditorAssignedDepts.includes(d.code));
+    }
+    return DEPARTMENTS.filter((d) => userDepts.includes(d.code));
+  }, [isLeader, isAud, auditorAssignedDepts, userDepts]);
 
   const filteredProblems = useMemo(() => {
     return scopedProblems.filter((p) => {
-      if ((isLeader || isAud) && deptFilter !== "ALL" && p.department !== deptFilter) {
+      if (
+        showDeptFilterDropdown &&
+        deptFilter !== "ALL" &&
+        p.department !== deptFilter
+      ) {
         return false;
       }
       if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
@@ -112,8 +139,7 @@ export function ProblemsPortalView({
     });
   }, [
     scopedProblems,
-    isLeader,
-    isAud,
+    showDeptFilterDropdown,
     deptFilter,
     statusFilter,
     severityFilter,
@@ -150,23 +176,37 @@ export function ProblemsPortalView({
 
   return (
     <div className="space-y-4">
-      {/* Compact Header & Filter Bar */}
+      {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          {currentUser?.department ? (
-            <span className="rounded bg-[#0B1F3A] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
-              {currentUser.department} — {DEPARTMENT_MAP[currentUser.department]?.label}
+          {userDepts.length === 1 ? (
+            <span className="rounded-md bg-[#0B1F3A] px-3 py-1 font-mono text-xs font-bold text-white">
+              {userDepts[0]} — {DEPARTMENT_MAP[userDepts[0]]?.label}
             </span>
+          ) : userDepts.length > 1 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-bold text-[#0B1F3A]">
+                My Departments:
+              </span>
+              {userDepts.map((d) => (
+                <span
+                  key={d}
+                  className="rounded-md bg-[#0B1F3A] px-2.5 py-1 font-mono text-xs font-bold text-white"
+                >
+                  {d}
+                </span>
+              ))}
+            </div>
           ) : (
-            <span className="text-sm font-bold text-[#0B1F3A]">
-              {isLeader ? "All 15 Departments" : "Assigned Departments"} (
+            <span className="text-base font-bold text-[#0B1F3A]">
+              {isLeader ? "All Departments" : "Your Departments"} (
               {filteredProblems.length})
             </span>
           )}
 
           {isEngineer && (
-            <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-              <Lock className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+              <Lock className="h-3.5 w-3.5" />
               Read-Only Access — Engineer
             </span>
           )}
@@ -174,31 +214,28 @@ export function ProblemsPortalView({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search..."
-              className="w-40 rounded-lg border border-slate-300 py-1.5 pl-8 pr-2.5 text-xs outline-none focus:border-[#0B1F3A]"
+              placeholder="Search problems..."
+              className="w-44 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
-          {(isLeader || isAud) && (
+          {showDeptFilterDropdown && (
             <select
               value={deptFilter}
               onChange={(e) =>
                 setDeptFilter(e.target.value as DepartmentCode | "ALL")
               }
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
             >
-              <option value="ALL">All Depts</option>
-              {(isLeader
-                ? DEPARTMENTS
-                : DEPARTMENTS.filter((d) =>
-                    auditorAssignedDepts.includes(d.code)
-                  )
-              ).map((d) => (
+              <option value="ALL">
+                {isLeader ? "All Departments" : "All My Depts"}
+              </option>
+              {selectableDepts.map((d) => (
                 <option key={d.code} value={d.code}>
                   {d.code}
                 </option>
@@ -211,7 +248,7 @@ export function ProblemsPortalView({
             onChange={(e) =>
               setStatusFilter(e.target.value as ProblemStatus | "ALL")
             }
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
           >
             <option value="ALL">All Status</option>
             <option value="Open">Open</option>
@@ -224,9 +261,9 @@ export function ProblemsPortalView({
             onChange={(e) =>
               setSeverityFilter(e.target.value as ProblemSeverity | "ALL")
             }
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
           >
-            <option value="ALL">All Severity</option>
+            <option value="ALL">All Levels</option>
             <option value="Critical">Critical</option>
             <option value="Major">Major</option>
             <option value="Minor">Minor</option>
@@ -236,21 +273,21 @@ export function ProblemsPortalView({
             <button
               type="button"
               onClick={() => setShowLogModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#14335C]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
             >
-              <PlusCircle className="h-3.5 w-3.5" />
-              Log Problem
+              <Plus className="h-4 w-4" />
+              Add Problem
             </button>
           )}
         </div>
       </div>
 
-      {/* Clean Problem List */}
+      {/* Problem List */}
       {filteredProblems.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-          <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-500" />
-          <p className="mt-2 text-xs font-semibold text-slate-600">
-            No audit problems found for the selected filters.
+          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />
+          <p className="mt-2 text-sm font-medium text-slate-600">
+            No problems found here.
           </p>
         </div>
       ) : (
@@ -258,12 +295,12 @@ export function ProblemsPortalView({
           {filteredProblems.map((prob) => (
             <article
               key={prob.id}
-              className="rounded-xl border border-slate-200 bg-white p-4"
+              className="rounded-xl border border-slate-200 bg-white p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-[#0B1F3A] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                    <span className="rounded bg-[#0B1F3A] px-2 py-0.5 font-mono text-xs font-bold text-white">
                       {prob.department}
                     </span>
                     <span className="font-mono text-xs text-slate-500">
@@ -272,11 +309,11 @@ export function ProblemsPortalView({
                     <SeverityBadge severity={prob.severity} />
                     <ProblemStatusBadge status={prob.status} />
                   </div>
-                  <h3 className="text-sm font-bold text-[#0B1F3A]">
+                  <h3 className="text-base font-bold text-[#0B1F3A]">
                     {prob.title}
                   </h3>
-                  <p className="text-xs text-slate-600">{prob.description}</p>
-                  <div className="pt-1 text-[11px] text-slate-400">
+                  <p className="text-sm text-slate-600">{prob.description}</p>
+                  <div className="pt-1 text-xs text-slate-400">
                     {prob.areaOrLine} • Reported by {prob.reportedByName} (
                     {prob.reportedAt})
                   </div>
@@ -287,19 +324,17 @@ export function ProblemsPortalView({
                     <button
                       type="button"
                       onClick={() => openResolveModal(prob)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold ${
                         prob.status === "Resolved"
                           ? "border border-emerald-300 bg-emerald-50 text-emerald-800"
                           : "bg-[#0B1F3A] text-white hover:bg-[#14335C]"
                       }`}
                     >
-                      <Wrench className="h-3.5 w-3.5" />
-                      {prob.solution
-                        ? "Update Solution"
-                        : "Submit Resolving Solution"}
+                      <Wrench className="h-4 w-4" />
+                      {prob.solution ? "Edit Fix" : "Write Fix / Solution"}
                     </button>
                   ) : isEngineer ? (
-                    <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
                       <Eye className="h-3.5 w-3.5" />
                       Read-Only Access — Engineer
                     </span>
@@ -310,22 +345,22 @@ export function ProblemsPortalView({
               <ProblemPhotoGallery photos={prob.photos} compact={true} />
 
               {prob.solution && (
-                <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-xs text-slate-700">
+                <div className="mt-3.5 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5 text-sm text-slate-700">
                   <div className="flex flex-wrap justify-between gap-2 font-semibold text-emerald-900">
-                    <span>Solution ({prob.status})</span>
-                    <span className="text-[11px] font-normal">
-                      {prob.solution.submittedByName} • Target:{" "}
+                    <span>Fix / Solution ({prob.status})</span>
+                    <span className="text-xs font-normal">
+                      By {prob.solution.submittedByName} • Target:{" "}
                       {prob.solution.targetDate}
                       {prob.solution.completionDate
-                        ? ` • Done: ${prob.solution.completionDate}`
+                        ? ` • Fixed: ${prob.solution.completionDate}`
                         : ""}
                     </span>
                   </div>
                   <p className="mt-1">
-                    <strong>Root Cause:</strong> {prob.solution.rootCause}
+                    <strong>Why it happened:</strong> {prob.solution.rootCause}
                   </p>
                   <p className="mt-0.5">
-                    <strong>Action Plan:</strong>{" "}
+                    <strong>How we fixed it:</strong>{" "}
                     {prob.solution.correctiveAction}
                   </p>
                 </div>
@@ -335,7 +370,7 @@ export function ProblemsPortalView({
         </div>
       )}
 
-      {/* Submit Resolving Solution Modal */}
+      {/* Write Fix Modal */}
       {resolvingProblem && allowResolve && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
@@ -345,9 +380,9 @@ export function ProblemsPortalView({
             className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3 text-white">
+            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3.5 text-white">
               <h3 className="text-sm font-semibold">
-                Submit Solution — {resolvingProblem.code}
+                Write Fix — {resolvingProblem.code}
               </h3>
               <button
                 type="button"
@@ -358,29 +393,31 @@ export function ProblemsPortalView({
               </button>
             </div>
 
-            <form onSubmit={handleSaveSolution} className="space-y-3 p-5">
+            <form onSubmit={handleSaveSolution} className="space-y-3.5 p-5">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Root Cause *
+                  Why did this happen? (Root Cause) *
                 </label>
                 <textarea
                   rows={2}
                   value={rootCause}
                   onChange={(e) => setRootCause(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  placeholder="Write the reason this happened..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   required
                 />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Corrective Action Plan *
+                  How did you fix it? (Solution) *
                 </label>
                 <textarea
                   rows={3}
                   value={correctiveAction}
                   onChange={(e) => setCorrectiveAction(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  placeholder="Write what you did to fix it..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   required
                 />
               </div>
@@ -397,7 +434,7 @@ export function ProblemsPortalView({
                         e.target.value as "Resolved" | "In Progress"
                       )
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-semibold"
                   >
                     <option value="Resolved">Resolved</option>
                     <option value="In Progress">In Progress</option>
@@ -411,20 +448,20 @@ export function ProblemsPortalView({
                     type="date"
                     value={targetDate}
                     onChange={(e) => setTargetDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
                     required
                   />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Completion Date
+                    Fixed Date
                   </label>
                   <input
                     type="date"
                     value={completionDate}
                     onChange={(e) => setCompletionDate(e.target.value)}
                     disabled={solutionStatus !== "Resolved"}
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs disabled:bg-slate-100"
+                    className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm disabled:bg-slate-100"
                   />
                 </div>
               </div>
@@ -433,15 +470,15 @@ export function ProblemsPortalView({
                 <button
                   type="button"
                   onClick={() => setResolvingProblem(null)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-semibold"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                  className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
                 >
-                  Save Solution
+                  Save Fix
                 </button>
               </div>
             </form>
@@ -449,18 +486,13 @@ export function ProblemsPortalView({
         </div>
       )}
 
-      <LogProblemModal
-        isOpen={showLogModal}
-        onClose={() => setShowLogModal(false)}
-        defaultDepartment={
-          isAud && auditorAssignedDepts[0]
-            ? auditorAssignedDepts[0]
-            : deptFilter !== "ALL"
-              ? deptFilter
-              : "CC"
-        }
-        allowedDepartments={isAud ? auditorAssignedDepts : undefined}
-      />
+      {allowLog && (
+        <LogProblemModal
+          isOpen={showLogModal}
+          onClose={() => setShowLogModal(false)}
+          defaultDepartment={deptFilter !== "ALL" ? deptFilter : "CC"}
+        />
+      )}
     </div>
   );
 }

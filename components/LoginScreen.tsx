@@ -1,17 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, Factory, KeyRound } from "lucide-react";
+import { Eye, EyeOff, Factory, LogIn } from "lucide-react";
 import { useAudit } from "@/context/AuditContext";
 import { DEPARTMENT_CODES } from "@/lib/constants";
+import { getUserDepartments } from "@/lib/permissions";
 import { DepartmentCode, DepartmentRole } from "@/lib/types";
 
-const QUICK_ACCOUNTS = [
-  { label: "Audit Chief", username: "chief", tag: "Leadership" },
-  { label: "Audit HOD", username: "hod", tag: "Leadership" },
-  { label: "Audit Manager", username: "auditmgr", tag: "Leadership" },
-  { label: "Auditor 1", username: "auditor1", tag: "Auditor" },
-  { label: "Auditor 2", username: "auditor2", tag: "Auditor" },
+const QUICK_LOGINS = [
+  { label: "Audit Chief", username: "chief", hint: "Full Access" },
+  { label: "Audit HOD", username: "hod", hint: "Full Access" },
+  { label: "Audit Manager", username: "auditmgr", hint: "Full Access" },
+  { label: "Auditor 1", username: "auditor1", hint: "Field Audit" },
+  { label: "Auditor 2", username: "auditor2", hint: "Field Audit" },
+  { label: "Multi-Dept HOD", username: "pcba_hod", hint: "CC, SMT, THT" },
 ];
 
 export function LoginScreen() {
@@ -28,71 +30,75 @@ export function LoginScreen() {
     e.preventDefault();
     const res = login(username, password);
     if (!res.ok) {
-      setError(res.error ?? "Invalid credentials.");
+      setError(res.error ?? "Wrong username or password.");
     } else {
       setError(null);
     }
   };
 
-  const quickFill = (uname: string, signInNow = false) => {
+  const quickEnter = (uname: string) => {
     setUsername(uname);
     setPassword("1234");
     setError(null);
-    if (signInNow) {
-      const res = login(uname, "1234");
-      if (!res.ok) setError(res.error ?? "Sign in failed.");
-    }
+    const res = login(uname, "1234");
+    if (!res.ok) setError(res.error ?? "Could not sign in.");
   };
 
-  const handleDeptQuickFill = (signInNow: boolean) => {
-    const found = state.users.find(
-      (u) => u.department === selectedDept && u.role === selectedDeptRole
+  const enterDepartment = () => {
+    const exactMatch = state.users.find(
+      (u) =>
+        u.role === selectedDeptRole &&
+        u.department === selectedDept &&
+        getUserDepartments(u).length <= 1
     );
+    const found =
+      exactMatch ??
+      state.users.find(
+        (u) =>
+          u.role === selectedDeptRole &&
+          getUserDepartments(u).includes(selectedDept)
+      );
     if (found) {
       setUsername(found.username);
       setPassword(found.password);
       setError(null);
-      if (signInNow) {
-        login(found.username, found.password);
-      }
+      login(found.username, found.password);
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 p-4 text-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-900">
       <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {/* Clean Corporate Header */}
+        {/* Simple Header */}
         <div className="flex items-center justify-between bg-[#0B1F3A] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
               <Factory className="h-5 w-5 text-sky-300" />
             </div>
             <div>
-              <h1 className="text-sm font-bold tracking-wide">
-                GPV LANKA (PVT) LTD
-              </h1>
+              <h1 className="text-base font-bold">GPV Lanka — Audit System</h1>
               <p className="text-xs text-slate-300">
-                Internal Audit Management System
+                Sign in with your account or pick a demo role
               </p>
             </div>
           </div>
-          <span className="rounded bg-white/10 px-2.5 py-1 font-mono text-[11px] text-slate-200">
-            Demo Pass: 1234
+          <span className="rounded-md bg-white/10 px-3 py-1 font-mono text-xs text-slate-200">
+            Password: 1234
           </span>
         </div>
 
         <div className="grid grid-cols-1 divide-y divide-slate-200 md:grid-cols-12 md:divide-x md:divide-y-0">
-          {/* Left: Simple Login Form */}
+          {/* Left: Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4 p-6 md:col-span-6">
             <div>
               <h2 className="text-lg font-bold text-[#0B1F3A]">Sign In</h2>
-              <p className="text-xs text-slate-500">
-                Enter your username and password or pick a demo account.
+              <p className="text-sm text-slate-500">
+                Type your username and password below.
               </p>
             </div>
 
             {error && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {error}
               </div>
             )}
@@ -100,7 +106,7 @@ export function LoginScreen() {
             <div>
               <label
                 htmlFor="login-username"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700"
               >
                 Username
               </label>
@@ -109,7 +115,7 @@ export function LoginScreen() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0B1F3A]"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#0B1F3A]"
                 required
               />
             </div>
@@ -117,7 +123,7 @@ export function LoginScreen() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1 block text-xs font-semibold text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700"
               >
                 Password
               </label>
@@ -127,14 +133,14 @@ export function LoginScreen() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-sm outline-none focus:border-[#0B1F3A]"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-[#0B1F3A]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                  aria-label="Toggle password visibility"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  aria-label="Show or hide password"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -149,55 +155,44 @@ export function LoginScreen() {
               type="submit"
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#14335C]"
             >
-              <KeyRound className="h-4 w-4" />
+              <LogIn className="h-4 w-4" />
               Sign In
             </button>
           </form>
 
-          {/* Right: Clean Compact Demo Accounts */}
-          <div className="space-y-4 bg-slate-50/60 p-6 md:col-span-6">
+          {/* Right: 1-Click Demo Login */}
+          <div className="space-y-4 bg-slate-50 p-6 md:col-span-6">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Demo Accounts (1-Click Enter)
+                1-Click Demo Login
               </h3>
-              <div className="mt-2.5 space-y-1.5">
-                {QUICK_ACCOUNTS.map((acc) => (
-                  <div
+              <div className="mt-2.5 space-y-2">
+                {QUICK_LOGINS.map((acc) => (
+                  <button
                     key={acc.username}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                    type="button"
+                    onClick={() => quickEnter(acc.username)}
+                    className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-left transition hover:border-[#0B1F3A] hover:bg-slate-50"
                   >
                     <div>
-                      <span className="font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-[#0B1F3A]">
                         {acc.label}
                       </span>
-                      <span className="ml-2 font-mono text-[11px] text-slate-400">
-                        {acc.username}
+                      <span className="ml-2 font-mono text-xs text-slate-400">
+                        ({acc.username})
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => quickFill(acc.username, false)}
-                        className="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
-                      >
-                        Fill
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => quickFill(acc.username, true)}
-                        className="rounded bg-[#0B1F3A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#14335C]"
-                      >
-                        Enter
-                      </button>
-                    </div>
-                  </div>
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                      {acc.hint} →
+                    </span>
+                  </button>
                 ))}
               </div>
             </div>
 
             <div className="border-t border-slate-200 pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Department Login (15 Depts)
+                Open a Department Account
               </h3>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <select
@@ -205,7 +200,7 @@ export function LoginScreen() {
                   onChange={(e) =>
                     setSelectedDept(e.target.value as DepartmentCode)
                   }
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800"
                 >
                   {DEPARTMENT_CODES.map((code) => (
                     <option key={code} value={code}>
@@ -218,29 +213,20 @@ export function LoginScreen() {
                   onChange={(e) =>
                     setSelectedDeptRole(e.target.value as DepartmentRole)
                   }
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800"
                 >
                   <option value="Department Head">Head</option>
                   <option value="Department Manager">Manager</option>
-                  <option value="Department Engineer">Engineer (RO)</option>
+                  <option value="Department Engineer">Engineer (View Only)</option>
                 </select>
               </div>
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDeptQuickFill(false)}
-                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                >
-                  Fill Credentials
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeptQuickFill(true)}
-                  className="flex-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
-                >
-                  Enter Dept Portal
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={enterDepartment}
+                className="mt-2.5 w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
+              >
+                Open {selectedDept} Portal →
+              </button>
             </div>
           </div>
         </div>

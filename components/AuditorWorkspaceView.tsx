@@ -73,11 +73,11 @@ export function AuditorWorkspaceView() {
 
   return (
     <div className="space-y-4">
-      {/* Compact Assigned Week Queue Strip */}
+      {/* Simple Day Selector Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-bold text-[#0B1F3A]">
-            {activeAuditorSlot} Queue:
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-[#0B1F3A]">
+            {activeAuditorSlot} Days:
           </span>
           {assignedSlots.map((slot) => {
             const isSelected = slot.id === activeSlot?.id;
@@ -87,7 +87,7 @@ export function AuditorWorkspaceView() {
                 key={slot.id}
                 type="button"
                 onClick={() => setSelectedSlotId(slot.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${
                   isSelected
                     ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
                     : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
@@ -96,12 +96,12 @@ export function AuditorWorkspaceView() {
                 <span>{slot.day}:</span>
                 <span className="font-mono font-bold">{slot.department}</span>
                 {isToday && (
-                  <span className="rounded bg-sky-500 px-1 py-0.5 text-[9px] font-bold text-white">
+                  <span className="rounded bg-sky-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                     TODAY
                   </span>
                 )}
                 {slot.status === "Completed" && (
-                  <span className="text-[10px] text-emerald-400">✓</span>
+                  <span className="text-xs text-emerald-400">✓</span>
                 )}
               </button>
             );
@@ -109,13 +109,13 @@ export function AuditorWorkspaceView() {
         </div>
 
         {isLeader && (
-          <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1">
             {(["Auditor 1", "Auditor 2"] as AuditorRole[]).map((slotName) => (
               <button
                 key={slotName}
                 type="button"
                 onClick={() => setPreviewAuditorSlot(slotName)}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                className={`rounded-md px-3 py-1 text-xs font-semibold ${
                   activeAuditorSlot === slotName
                     ? "bg-white text-[#0B1F3A] shadow-xs"
                     : "text-slate-600"
@@ -190,7 +190,6 @@ function AuditorInspectionForm({
     return Array.from(map.entries());
   }, [checklist.questions]);
 
-  // Expand only the first section by default to keep UI calm & scannable
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >(() => {
@@ -284,8 +283,8 @@ function AuditorInspectionForm({
     const existingRemark = responses[q.id]?.remarks;
     setProblemDescription(
       existingRemark
-        ? `${existingRemark} (Spec: ${q.tolerance})`
-        : `Failed checkpoint ${q.code}. Spec: ${q.tolerance}.`
+        ? `${existingRemark} (Rule: ${q.tolerance})`
+        : `Problem at check ${q.code}. Rule: ${q.tolerance}.`
     );
     setProblemSeverity(q.critical ? "Major" : "Minor");
   };
@@ -296,7 +295,7 @@ function AuditorInspectionForm({
       {
         id: `5s-${Date.now()}`,
         pillar: "1S Sort",
-        location: `${activeDept} Station`,
+        location: `${activeDept} Area`,
         observation: "",
         actionRequired: "",
         status: "Open",
@@ -320,7 +319,7 @@ function AuditorInspectionForm({
   const handleSubmitInspection = () => {
     if (!currentUser) return;
     if (answeredCount === 0) {
-      showToast("Mark at least one checklist item before submitting.", "error");
+      showToast("Please check at least one question first.", "error");
       return;
     }
 
@@ -363,7 +362,7 @@ function AuditorInspectionForm({
       title: problemTitle,
       description: problemDescription,
       severity: problemSeverity,
-      areaOrLine: problemArea || `${activeDept} Shop Floor`,
+      areaOrLine: problemArea || `${activeDept} Area`,
       linkedQuestionCode: problemLinkedCode || undefined,
       itemCode: metadata.itemCode || undefined,
       photos: problemPhotos,
@@ -381,36 +380,36 @@ function AuditorInspectionForm({
 
   return (
     <>
-      {/* Clean 1-Line Metadata Strip */}
+      {/* Form Details Strip */}
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded bg-[#0B1F3A] px-2 py-0.5 font-mono text-xs font-bold text-white">
+            <span className="rounded bg-[#0B1F3A] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
               {activeDept}
             </span>
-            <span className="text-sm font-bold text-[#0B1F3A]">
+            <span className="text-base font-bold text-[#0B1F3A]">
               {DEPARTMENT_MAP[activeDept]?.label}
             </span>
             <span className="font-mono text-xs text-slate-400">
               {checklist.formCode} ({checklist.formVersion})
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-500">
               Checked{" "}
               <strong className="text-[#0B1F3A]">
                 {answeredCount}/{checklist.questions.length}
               </strong>
             </span>
-            <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono font-bold text-emerald-700">
-              {liveScorePercent}%
+            <span className="rounded bg-emerald-50 px-2.5 py-0.5 font-mono font-bold text-emerald-700">
+              {liveScorePercent}% Pass
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div>
-            <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-slate-600">
               Date
             </label>
             <input
@@ -419,11 +418,11 @@ function AuditorInspectionForm({
               onChange={(e) =>
                 setMetadata((prev) => ({ ...prev, date: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-slate-600">
               Start Time
             </label>
             <input
@@ -432,11 +431,11 @@ function AuditorInspectionForm({
               onChange={(e) =>
                 setMetadata((prev) => ({ ...prev, startTime: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-slate-600">
               End Time
             </label>
             <input
@@ -445,11 +444,11 @@ function AuditorInspectionForm({
               onChange={(e) =>
                 setMetadata((prev) => ({ ...prev, endTime: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-slate-600">
               Auditor EPF #
             </label>
             <input
@@ -458,11 +457,11 @@ function AuditorInspectionForm({
               onChange={(e) =>
                 setMetadata((prev) => ({ ...prev, auditorEpf: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="mb-0.5 block text-[10px] font-semibold uppercase text-slate-500">
+            <label className="mb-1 block text-xs font-medium text-slate-600">
               Item Code / Article
             </label>
             <input
@@ -471,50 +470,50 @@ function AuditorInspectionForm({
               onChange={(e) =>
                 setMetadata((prev) => ({ ...prev, itemCode: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm"
             />
           </div>
         </div>
       </div>
 
-      {/* Main Clean Split */}
+      {/* Main Layout */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Left: Tabs for Audit Checklist vs 5S Findings */}
+        {/* Left: Questions + 5S */}
         <div className="space-y-4 xl:col-span-7">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
               <div className="inline-flex rounded-lg bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => setLeftTab("checklist")}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-md px-3.5 py-1.5 text-sm font-semibold ${
                     leftTab === "checklist"
                       ? "bg-[#0B1F3A] text-white"
                       : "text-slate-600"
                   }`}
                 >
-                  Checklist ({checklist.questions.length})
+                  1. Check Questions ({checklist.questions.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setLeftTab("5s")}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-md px-3.5 py-1.5 text-sm font-semibold ${
                     leftTab === "5s"
                       ? "bg-[#0B1F3A] text-white"
                       : "text-slate-600"
                   }`}
                 >
-                  5S Findings ({fiveSRows.length})
+                  2. 5S Check ({fiveSRows.length})
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={handleSubmitInspection}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
               >
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                Submit Audit ({liveScorePercent}%)
+                <ClipboardCheck className="h-4 w-4" />
+                Save &amp; Finish Audit
               </button>
             </div>
 
@@ -530,11 +529,11 @@ function AuditorInspectionForm({
 
                   return (
                     <div key={sectionName}>
-                      <div className="flex items-center justify-between bg-slate-50 px-4 py-2.5">
+                      <div className="flex items-center justify-between bg-slate-50 px-4 py-3">
                         <button
                           type="button"
                           onClick={() => toggleSection(sectionName)}
-                          className="flex items-center gap-2 text-left text-xs font-bold text-[#0B1F3A]"
+                          className="flex items-center gap-2 text-left text-sm font-bold text-[#0B1F3A]"
                         >
                           {isOpen ? (
                             <ChevronDown className="h-4 w-4 text-slate-500" />
@@ -542,16 +541,16 @@ function AuditorInspectionForm({
                             <ChevronRight className="h-4 w-4 text-slate-500" />
                           )}
                           <span>{sectionName}</span>
-                          <span className="font-mono text-[11px] font-medium text-slate-500">
+                          <span className="font-mono text-xs font-medium text-slate-500">
                             ({secAnswered}/{items.length})
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => markSectionAllPass(items)}
-                          className="rounded border border-emerald-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                          className="rounded-md border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
                         >
-                          Pass All
+                          Mark All Pass
                         </button>
                       </div>
 
@@ -561,20 +560,20 @@ function AuditorInspectionForm({
                             const ans = responses[q.id]?.status ?? null;
                             const rem = responses[q.id]?.remarks ?? "";
                             return (
-                              <div key={q.id} className="space-y-2 px-4 py-3">
+                              <div key={q.id} className="space-y-2.5 p-4">
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div className="min-w-0 flex-1">
-                                    <div className="text-xs font-semibold text-slate-900">
-                                      <span className="mr-1.5 font-mono text-[11px] text-slate-400">
+                                    <div className="text-sm font-semibold text-slate-900">
+                                      <span className="mr-1.5 font-mono text-xs text-slate-400">
                                         {q.code}
                                       </span>
                                       {q.question}
                                     </div>
-                                    <div className="mt-0.5 text-[11px] text-slate-500">
-                                      {q.tolerance}
+                                    <div className="mt-0.5 text-xs text-slate-500">
+                                      Rule: {q.tolerance}
                                     </div>
                                   </div>
-                                  <div className="flex shrink-0 gap-1">
+                                  <div className="flex shrink-0 gap-1.5">
                                     {(
                                       [
                                         "Pass",
@@ -588,7 +587,7 @@ function AuditorInspectionForm({
                                         onClick={() =>
                                           setQuestionStatus(q.id, opt)
                                         }
-                                        className={`rounded border px-2 py-1 text-[11px] font-semibold ${
+                                        className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
                                           ans === opt
                                             ? opt === "Pass"
                                               ? "border-emerald-600 bg-emerald-600 text-white"
@@ -611,8 +610,8 @@ function AuditorInspectionForm({
                                     onChange={(e) =>
                                       setQuestionRemarks(q.id, e.target.value)
                                     }
-                                    placeholder="Remarks..."
-                                    className="flex-1 rounded border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs outline-none focus:border-[#0B1F3A] focus:bg-white"
+                                    placeholder="Write note (optional)..."
+                                    className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm outline-none focus:border-[#0B1F3A] focus:bg-white"
                                   />
                                   {ans === "Fail" && (
                                     <button
@@ -620,10 +619,10 @@ function AuditorInspectionForm({
                                       onClick={() =>
                                         prefillProblemFromQuestion(q)
                                       }
-                                      className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700"
                                     >
-                                      <AlertTriangle className="h-3 w-3" />
-                                      Report
+                                      <AlertTriangle className="h-3.5 w-3.5" />
+                                      Add to Problem Form →
                                     </button>
                                   )}
                                 </div>
@@ -639,13 +638,13 @@ function AuditorInspectionForm({
             ) : (
               <div className="p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-600">
-                    Multi-row 5S Observations for {activeDept}
+                  <span className="text-sm font-semibold text-slate-700">
+                    5S Notes for {activeDept}
                   </span>
                   <button
                     type="button"
                     onClick={addFiveSRow}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add Row
@@ -655,11 +654,11 @@ function AuditorInspectionForm({
                 <div className="overflow-x-auto">
                   <table className="min-w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
-                        <th className="px-2 py-2">Pillar</th>
-                        <th className="px-2 py-2">Location</th>
-                        <th className="px-2 py-2">Finding</th>
-                        <th className="px-2 py-2">Action</th>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="px-2 py-2">5S Step</th>
+                        <th className="px-2 py-2">Area</th>
+                        <th className="px-2 py-2">What did you see?</th>
+                        <th className="px-2 py-2">What needs fixing?</th>
                         <th className="px-2 py-2">Status</th>
                         <th className="w-8 px-2 py-2" />
                       </tr>
@@ -676,7 +675,7 @@ function AuditorInspectionForm({
                                     .value as FiveSFindingRow["pillar"],
                                 })
                               }
-                              className="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]"
+                              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
                             >
                               <option value="1S Sort">1S Sort</option>
                               <option value="2S Set in Order">
@@ -698,7 +697,7 @@ function AuditorInspectionForm({
                                   location: e.target.value,
                                 })
                               }
-                              className="w-full rounded border border-slate-300 px-2 py-1 text-[11px]"
+                              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
                             />
                           </td>
                           <td className="p-1.5">
@@ -710,8 +709,8 @@ function AuditorInspectionForm({
                                   observation: e.target.value,
                                 })
                               }
-                              placeholder="Observation"
-                              className="w-full rounded border border-slate-300 px-2 py-1 text-[11px]"
+                              placeholder="Write what you found"
+                              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
                             />
                           </td>
                           <td className="p-1.5">
@@ -723,8 +722,8 @@ function AuditorInspectionForm({
                                   actionRequired: e.target.value,
                                 })
                               }
-                              placeholder="Action"
-                              className="w-full rounded border border-slate-300 px-2 py-1 text-[11px]"
+                              placeholder="Fix needed"
+                              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
                             />
                           </td>
                           <td className="p-1.5">
@@ -737,7 +736,7 @@ function AuditorInspectionForm({
                                     | "Corrected",
                                 })
                               }
-                              className="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]"
+                              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
                             >
                               <option value="Open">Open</option>
                               <option value="Corrected">Corrected</option>
@@ -750,7 +749,7 @@ function AuditorInspectionForm({
                                 onClick={() => removeFiveSRow(row.id)}
                                 className="p-1 text-slate-400 hover:text-rose-600"
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="h-4 w-4" />
                               </button>
                             )}
                           </td>
@@ -764,71 +763,96 @@ function AuditorInspectionForm({
           </div>
         </div>
 
-        {/* Right: Report Problem + 5 Pictures + Reported List */}
+        {/* Right: Report Problem + 5 Photos */}
         <div className="space-y-4 xl:col-span-5">
           <form
             id="report-problem-section"
             onSubmit={handleReportProblem}
             className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
           >
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <AlertTriangle className="h-4 w-4 text-rose-600" />
-              <h4 className="text-sm font-bold text-[#0B1F3A]">
-                Report Problem ({activeDept})
+              <h4 className="text-base font-bold text-[#0B1F3A]">
+                Report a Problem ({activeDept})
               </h4>
             </div>
 
-            <input
-              type="text"
-              value={problemTitle}
-              onChange={(e) => setProblemTitle(e.target.value)}
-              placeholder={`Problem title in ${activeDept} *`}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B1F3A]"
-              required
-            />
-
-            <div className="grid grid-cols-2 gap-2">
-              <select
-                value={problemSeverity}
-                onChange={(e) =>
-                  setProblemSeverity(e.target.value as ProblemSeverity)
-                }
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
-              >
-                <option value="Minor">Minor</option>
-                <option value="Major">Major</option>
-                <option value="Critical">Critical</option>
-              </select>
-              <select
-                value={problemLinkedCode}
-                onChange={(e) => setProblemLinkedCode(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
-              >
-                <option value="">General Item</option>
-                {checklist.questions.map((q) => (
-                  <option key={q.id} value={q.code}>
-                    {q.code}
-                  </option>
-                ))}
-              </select>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                What is the problem? *
+              </label>
+              <input
+                type="text"
+                value={problemTitle}
+                onChange={(e) => setProblemTitle(e.target.value)}
+                placeholder={`Short title for ${activeDept} problem`}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0B1F3A]"
+                required
+              />
             </div>
 
-            <input
-              type="text"
-              value={problemArea}
-              onChange={(e) => setProblemArea(e.target.value)}
-              placeholder="Station / Machine / Line"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-[#0B1F3A]"
-            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  How serious?
+                </label>
+                <select
+                  value={problemSeverity}
+                  onChange={(e) =>
+                    setProblemSeverity(e.target.value as ProblemSeverity)
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+                >
+                  <option value="Minor">Minor (Small)</option>
+                  <option value="Major">Major (Medium)</option>
+                  <option value="Critical">Critical (Urgent)</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Question # (optional)
+                </label>
+                <select
+                  value={problemLinkedCode}
+                  onChange={(e) => setProblemLinkedCode(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">General</option>
+                  {checklist.questions.map((q) => (
+                    <option key={q.id} value={q.code}>
+                      {q.code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-            <textarea
-              rows={2}
-              value={problemDescription}
-              onChange={(e) => setProblemDescription(e.target.value)}
-              placeholder="Describe problem details *"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B1F3A]"
-              required
-            />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Where did you find it?
+              </label>
+              <input
+                type="text"
+                value={problemArea}
+                onChange={(e) => setProblemArea(e.target.value)}
+                placeholder="Line, Machine, or Station name"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0B1F3A]"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">
+                Full details *
+              </label>
+              <textarea
+                rows={2}
+                value={problemDescription}
+                onChange={(e) => setProblemDescription(e.target.value)}
+                placeholder="Explain what went wrong..."
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0B1F3A]"
+                required
+              />
+            </div>
 
             <ProblemPhotoPicker
               photos={problemPhotos}
@@ -837,10 +861,10 @@ function AuditorInspectionForm({
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-800"
             >
-              <Send className="h-3.5 w-3.5" />
-              Submit Problem to {activeDept}
+              <Send className="h-4 w-4" />
+              Send Problem to {activeDept}
             </button>
           </form>
 
@@ -849,17 +873,19 @@ function AuditorInspectionForm({
               {activeDept} Problems ({deptProblems.length})
             </h4>
             {deptProblems.length === 0 ? (
-              <p className="text-xs text-slate-400">No problems reported yet.</p>
+              <p className="text-sm text-slate-400">
+                No problems reported yet in {activeDept}.
+              </p>
             ) : (
               <div className="space-y-2">
                 {deptProblems.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs"
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-slate-600">
+                        <span className="font-mono text-xs font-bold text-slate-600">
                           {p.code}
                         </span>
                         <SeverityBadge severity={p.severity} />

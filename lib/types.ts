@@ -59,6 +59,7 @@ export interface User {
   password: string;
   role: UserRole;
   department?: DepartmentCode;
+  departments?: DepartmentCode[];
   epfNumber?: string;
   createdAt: string;
 }

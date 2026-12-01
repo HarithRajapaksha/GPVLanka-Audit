@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  Building2,
   Eye,
   EyeOff,
   KeyRound,
@@ -11,15 +12,87 @@ import {
   X,
 } from "lucide-react";
 import { useAudit } from "@/context/AuditContext";
-import { ALL_USER_ROLES, DEPARTMENTS } from "@/lib/constants";
-import { requiresDepartment } from "@/lib/permissions";
+import { ALL_USER_ROLES, DEPARTMENTS, DEPARTMENT_CODES } from "@/lib/constants";
+import {
+  canHaveMultipleDepartments,
+  getUserDepartments,
+  isLeadershipRole,
+  requiresDepartment,
+} from "@/lib/permissions";
 import { DepartmentCode, User, UserRole } from "@/lib/types";
+
+function DepartmentMultiSelect({
+  selected,
+  onChange,
+}: {
+  selected: DepartmentCode[];
+  onChange: (next: DepartmentCode[]) => void;
+}) {
+  const toggleDept = (code: DepartmentCode) => {
+    if (selected.includes(code)) {
+      onChange(selected.filter((d) => d !== code));
+    } else {
+      onChange([...selected, code]);
+    }
+  };
+
+  return (
+    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-slate-700">
+          Pick 1 or more departments ({selected.length} selected)
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => onChange([...DEPARTMENT_CODES])}
+            className="font-semibold text-[#0B1F3A] hover:underline"
+          >
+            Select All
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="text-slate-500 hover:underline"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+        {DEPARTMENT_CODES.map((code) => {
+          const checked = selected.includes(code);
+          return (
+            <label
+              key={code}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-semibold transition ${
+                checked
+                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleDept(code)}
+                className="sr-only"
+              />
+              <span className="truncate font-mono">{code}</span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function UserManagementView() {
   const {
     state,
     currentUser,
     createUser,
+    updateUserDepartments,
     resetUserPassword,
     deleteUser,
     showToast,
@@ -30,28 +103,36 @@ export function UserManagementView() {
   const [deptFilter, setDeptFilter] = useState<DepartmentCode | "ALL">("ALL");
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
+  // Create User Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newName, setNewName] = useState("");
   const [newUsername, setNewUsername] = useState("");
   const [newPassword, setNewPassword] = useState("1234");
   const [newRole, setNewRole] = useState<UserRole>("Department Head");
   const [newDept, setNewDept] = useState<DepartmentCode>("CC");
+  const [newMultiDepts, setNewMultiDepts] = useState<DepartmentCode[]>(["CC"]);
   const [newEpf, setNewEpf] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
 
+  // Edit Assigned Departments Modal
+  const [deptEditUser, setDeptEditUser] = useState<User | null>(null);
+  const [deptEditList, setDeptEditList] = useState<DepartmentCode[]>([]);
+
+  // Change Password Modal
   const [resetTarget, setResetTarget] = useState<User | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const filteredUsers = useMemo(() => {
     return state.users.filter((u) => {
+      const userDepts = getUserDepartments(u);
       if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
-      if (deptFilter !== "ALL" && u.department !== deptFilter) return false;
+      if (deptFilter !== "ALL" && !userDepts.includes(deptFilter)) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
-        const hay = `${u.name} ${u.username} ${u.role} ${
-          u.department ?? ""
-        } ${u.epfNumber ?? ""}`.toLowerCase();
+        const hay = `${u.name} ${u.username} ${u.role} ${userDepts.join(
+          " "
+        )} ${u.epfNumber ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -60,24 +141,58 @@ export function UserManagementView() {
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (canHaveMultipleDepartments(newRole) && newMultiDepts.length === 0) {
+      setCreateError("Please select at least 1 department for this HOD.");
+      return;
+    }
+
     const res = createUser({
       name: newName,
       username: newUsername,
       password: newPassword,
       role: newRole,
-      department: requiresDepartment(newRole) ? newDept : undefined,
+      department: requiresDepartment(newRole)
+        ? canHaveMultipleDepartments(newRole)
+          ? newMultiDepts[0]
+          : newDept
+        : undefined,
+      departments: canHaveMultipleDepartments(newRole)
+        ? newMultiDepts
+        : requiresDepartment(newRole)
+          ? [newDept]
+          : undefined,
       epfNumber: newEpf || undefined,
     });
+
     if (!res.ok) {
-      setCreateError(res.error ?? "Failed to create user.");
+      setCreateError(res.error ?? "Could not create user.");
       return;
     }
+
     setCreateError(null);
     setNewName("");
     setNewUsername("");
     setNewPassword("1234");
     setNewEpf("");
+    setNewMultiDepts(["CC"]);
     setShowCreateModal(false);
+  };
+
+  const openDeptEditor = (user: User) => {
+    setDeptEditUser(user);
+    setDeptEditList(getUserDepartments(user));
+  };
+
+  const handleSaveDepts = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deptEditUser) return;
+    if (deptEditList.length === 0) {
+      showToast("Please select at least 1 department.", "error");
+      return;
+    }
+    updateUserDepartments(deptEditUser.id, deptEditList);
+    setDeptEditUser(null);
   };
 
   const handleResetSubmit = (e: React.FormEvent) => {
@@ -96,28 +211,28 @@ export function UserManagementView() {
 
   return (
     <div className="space-y-4">
-      {/* Compact Header & Filter Bar */}
+      {/* Top Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold text-[#0B1F3A]">
-            Accounts ({filteredUsers.length})
+          <span className="text-base font-bold text-[#0B1F3A]">
+            Users ({filteredUsers.length})
           </span>
 
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name or username..."
-              className="w-48 rounded-lg border border-slate-300 py-1.5 pl-8 pr-2.5 text-xs outline-none focus:border-[#0B1F3A]"
+              className="w-52 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-[#0B1F3A]"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as UserRole | "ALL")}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
           >
             <option value="ALL">All Roles</option>
             {ALL_USER_ROLES.map((role) => (
@@ -132,7 +247,7 @@ export function UserManagementView() {
             onChange={(e) =>
               setDeptFilter(e.target.value as DepartmentCode | "ALL")
             }
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
           >
             <option value="ALL">All Depts</option>
             {DEPARTMENTS.map((d) => (
@@ -149,45 +264,47 @@ export function UserManagementView() {
             setCreateError(null);
             setShowCreateModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14335C]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
         >
-          <UserPlus className="h-3.5 w-3.5" />
-          Create Login
+          <UserPlus className="h-4 w-4" />
+          New User
         </button>
       </div>
 
-      {/* Clean Users Table */}
+      {/* Users Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="min-w-full border-collapse text-left text-xs">
+          <table className="min-w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
-                <th className="px-4 py-2.5">Name</th>
-                <th className="px-4 py-2.5">Username</th>
-                <th className="px-4 py-2.5">Password</th>
-                <th className="px-4 py-2.5">Role</th>
-                <th className="px-4 py-2.5">Department</th>
-                <th className="px-4 py-2.5 text-right">Actions</th>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">Username</th>
+                <th className="px-4 py-3">Password</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Departments</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredUsers.map((user) => {
                 const isSelf = user.id === currentUser?.id;
                 const isRevealed = Boolean(revealedIds[user.id]);
+                const userDepts = getUserDepartments(user);
+
                 return (
                   <tr key={user.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-2.5 font-medium text-slate-900">
+                    <td className="px-4 py-3 font-medium text-slate-900">
                       {user.name}
                       {isSelf && (
-                        <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">
+                        <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-bold text-sky-800">
                           YOU
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 font-mono font-semibold text-[#0B1F3A]">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0B1F3A]">
                       {user.username}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <button
                         type="button"
                         onClick={() =>
@@ -196,32 +313,58 @@ export function UserManagementView() {
                             [user.id]: !prev[user.id],
                           }))
                         }
-                        className="inline-flex items-center gap-1.5 font-mono text-slate-600 hover:text-slate-900"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 hover:text-slate-900"
                       >
                         <span>{isRevealed ? user.password : "••••"}</span>
                         {isRevealed ? (
-                          <EyeOff className="h-3 w-3" />
+                          <EyeOff className="h-3.5 w-3.5" />
                         ) : (
-                          <Eye className="h-3 w-3" />
+                          <Eye className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-700">{user.role}</td>
-                    <td className="px-4 py-2.5 font-mono text-slate-600">
-                      {user.department ?? "All"}
+                    <td className="px-4 py-3 text-slate-700">{user.role}</td>
+                    <td className="px-4 py-3">
+                      {userDepts.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {userDepts.map((d) => (
+                            <span
+                              key={d}
+                              className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-[#0B1F3A]"
+                            >
+                              {d}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          All 15 Depts
+                        </span>
+                      )}
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {requiresDepartment(user.role) && (
+                          <button
+                            type="button"
+                            onClick={() => openDeptEditor(user)}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          >
+                            <Building2 className="h-3.5 w-3.5" />
+                            Assign Depts
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => {
                             setResetTarget(user);
                             setResetPasswordValue("");
                           }}
-                          className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
                         >
-                          <KeyRound className="h-3 w-3" />
-                          Reset
+                          <KeyRound className="h-3.5 w-3.5" />
+                          Password
                         </button>
 
                         {confirmDeleteId === user.id ? (
@@ -229,14 +372,14 @@ export function UserManagementView() {
                             <button
                               type="button"
                               onClick={() => handleDeleteConfirm(user.id)}
-                              className="rounded bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white"
+                              className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded border border-slate-200 px-2 py-1 text-[11px]"
+                              className="rounded-md border border-slate-200 px-2.5 py-1 text-xs"
                             >
                               Cancel
                             </button>
@@ -246,9 +389,10 @@ export function UserManagementView() {
                             type="button"
                             disabled={isSelf}
                             onClick={() => setConfirmDeleteId(user.id)}
-                            className="rounded border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-40"
+                            className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-40"
+                            title="Delete user"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -268,11 +412,11 @@ export function UserManagementView() {
           onClick={() => setShowCreateModal(false)}
         >
           <div
-            className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+            className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3 text-white">
-              <h3 className="text-sm font-semibold">Create User Login</h3>
+            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3.5 text-white">
+              <h3 className="text-sm font-semibold">Add New User</h3>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
@@ -282,9 +426,12 @@ export function UserManagementView() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubmit} className="space-y-3 p-5">
+            <form
+              onSubmit={handleCreateSubmit}
+              className="space-y-3.5 overflow-y-auto p-5"
+            >
               {createError && (
-                <div className="rounded bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
                   {createError}
                 </div>
               )}
@@ -295,15 +442,15 @@ export function UserManagementView() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Full Name *"
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   required
                 />
                 <input
                   type="text"
                   value={newEpf}
                   onChange={(e) => setNewEpf(e.target.value)}
-                  placeholder="EPF #"
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
+                  placeholder="EPF # (optional)"
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                 />
               </div>
 
@@ -313,7 +460,7 @@ export function UserManagementView() {
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   placeholder="Username *"
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                   required
                 />
                 <input
@@ -321,54 +468,79 @@ export function UserManagementView() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Password *"
-                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
+                  className="rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Role *
+                </label>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as UserRole)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
                 >
                   {ALL_USER_ROLES.map((role) => (
                     <option key={role} value={role}>
                       {role}
+                      {role === "Department Head"
+                        ? " (HOD — Can assign multiple departments)"
+                        : ""}
                     </option>
                   ))}
                 </select>
-
-                {requiresDepartment(newRole) && (
-                  <select
-                    value={newDept}
-                    onChange={(e) =>
-                      setNewDept(e.target.value as DepartmentCode)
-                    }
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold"
-                  >
-                    {DEPARTMENTS.map((d) => (
-                      <option key={d.code} value={d.code}>
-                        {d.code}
-                      </option>
-                    ))}
-                  </select>
-                )}
               </div>
+
+              {isLeadershipRole(newRole) && (
+                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  {newRole} automatically has full access to all 15 departments.
+                </p>
+              )}
+
+              {canHaveMultipleDepartments(newRole) && (
+                <DepartmentMultiSelect
+                  selected={newMultiDepts}
+                  onChange={setNewMultiDepts}
+                />
+              )}
+
+              {requiresDepartment(newRole) &&
+                !canHaveMultipleDepartments(newRole) && (
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Department *
+                    </label>
+                    <select
+                      value={newDept}
+                      onChange={(e) =>
+                        setNewDept(e.target.value as DepartmentCode)
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+                    >
+                      {DEPARTMENTS.map((d) => (
+                        <option key={d.code} value={d.code}>
+                          {d.code} — {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-semibold"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0B1F3A] px-4 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white"
                 >
-                  Create
+                  Create User
                 </button>
               </div>
             </form>
@@ -376,7 +548,77 @@ export function UserManagementView() {
         </div>
       )}
 
-      {/* Reset Password Modal */}
+      {/* Assign / Edit Departments Modal */}
+      {deptEditUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          onClick={() => setDeptEditUser(null)}
+        >
+          <div
+            className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3.5 text-white">
+              <h3 className="text-sm font-semibold">
+                Assign Departments — {deptEditUser.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDeptEditUser(null)}
+                className="p-1 text-slate-300 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDepts} className="space-y-4 p-5">
+              {canHaveMultipleDepartments(deptEditUser.role) ? (
+                <DepartmentMultiSelect
+                  selected={deptEditList}
+                  onChange={setDeptEditList}
+                />
+              ) : (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Department
+                  </label>
+                  <select
+                    value={deptEditList[0] ?? "CC"}
+                    onChange={(e) =>
+                      setDeptEditList([e.target.value as DepartmentCode])
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"
+                  >
+                    {DEPARTMENTS.map((d) => (
+                      <option key={d.code} value={d.code}>
+                        {d.code} — {d.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeptEditUser(null)}
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Save Departments
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Change Password Modal */}
       {resetTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
@@ -386,9 +628,9 @@ export function UserManagementView() {
             className="w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3 text-white">
+            <div className="flex items-center justify-between bg-[#0B1F3A] px-5 py-3.5 text-white">
               <h3 className="text-sm font-semibold">
-                Reset Password — {resetTarget.username}
+                Change Password — {resetTarget.username}
               </h3>
               <button
                 type="button"
@@ -403,21 +645,21 @@ export function UserManagementView() {
                 type="text"
                 value={resetPasswordValue}
                 onChange={(e) => setResetPasswordValue(e.target.value)}
-                placeholder="New password"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
+                placeholder="Type new password"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                 required
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setResetTarget(null)}
-                  className="rounded-lg border border-slate-300 px-3.5 py-1.5 text-xs font-semibold"
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#0B1F3A] px-4 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white"
                 >
                   Save
                 </button>

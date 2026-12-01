@@ -150,8 +150,10 @@ interface AuditContextValue {
     password: string;
     role: UserRole;
     department?: DepartmentCode;
+    departments?: DepartmentCode[];
     epfNumber?: string;
   }) => { ok: boolean; error?: string };
+  updateUserDepartments: (userId: string, departments: DepartmentCode[]) => void;
   resetUserPassword: (userId: string, newPassword: string) => void;
   deleteUser: (userId: string) => { ok: boolean; error?: string };
 
@@ -343,6 +345,7 @@ export function AuditProvider({ children }: { children: React.ReactNode }) {
       password: string;
       role: UserRole;
       department?: DepartmentCode;
+      departments?: DepartmentCode[];
       epfNumber?: string;
     }) => {
       const cleanUsername = input.username.trim().toLowerCase();
@@ -356,13 +359,21 @@ export function AuditProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: `Username "${cleanUsername}" already exists.` };
       }
 
+      const assignedDepts =
+        input.departments && input.departments.length > 0
+          ? Array.from(new Set(input.departments))
+          : input.department
+            ? [input.department]
+            : undefined;
+
       const newUser: User = {
         id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         name: input.name.trim(),
         username: cleanUsername,
         password: input.password,
         role: input.role,
-        department: input.department,
+        department: assignedDepts?.[0],
+        departments: assignedDepts,
         epfNumber: input.epfNumber?.trim() || undefined,
         createdAt: formatLocalDate(),
       };
@@ -375,6 +386,28 @@ export function AuditProvider({ children }: { children: React.ReactNode }) {
       return { ok: true };
     },
     [state.users, setState, showToast]
+  );
+
+  const updateUserDepartments = useCallback(
+    (userId: string, departments: DepartmentCode[]) => {
+      const uniqueDepts = Array.from(new Set(departments));
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === userId
+            ? {
+                ...u,
+                department: uniqueDepts[0],
+                departments: uniqueDepts,
+              }
+            : u
+        ),
+      }));
+      showToast(
+        `Updated assigned departments (${uniqueDepts.join(", ") || "None"}).`
+      );
+    },
+    [setState, showToast]
   );
 
   const resetUserPassword = useCallback(
@@ -810,6 +843,7 @@ export function AuditProvider({ children }: { children: React.ReactNode }) {
     quickSwitchUser,
     resetDemoData,
     createUser,
+    updateUserDepartments,
     resetUserPassword,
     deleteUser,
     randomizeWeekSchedule,

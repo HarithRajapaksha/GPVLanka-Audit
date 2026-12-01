@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import {
-  Check,
-  Edit3,
-  ImagePlus,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Check, Edit3, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { useAudit } from "@/context/AuditContext";
 import { DEPARTMENTS } from "@/lib/constants";
 import { ChecklistQuestion, DepartmentCode, ReferenceImage } from "@/lib/types";
@@ -101,7 +94,7 @@ export function ChecklistManagerView() {
       code: generatedCode,
       section: newSection.trim() || "General",
       question: newQuestion.trim(),
-      tolerance: newTolerance.trim() || "Verify per active VAF / SOP",
+      tolerance: newTolerance.trim() || "Check normal factory rule",
       critical: newCritical,
     });
 
@@ -116,7 +109,7 @@ export function ChecklistManagerView() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2.5 * 1024 * 1024) {
-      showToast("Image must be under 2.5MB.", "error");
+      showToast("Please pick an image smaller than 2.5MB.", "error");
       e.target.value = "";
       return;
     }
@@ -125,10 +118,10 @@ export function ChecklistManagerView() {
       if (typeof reader.result === "string") {
         const res = addReferenceImage(selectedDept, {
           title: file.name.replace(/\.[^/.]+$/, ""),
-          caption: `${selectedDept} reference sheet`,
+          caption: `${selectedDept} guide picture`,
           url: reader.result,
         });
-        if (!res.ok) showToast(res.error ?? "Max 2 images allowed", "error");
+        if (!res.ok) showToast(res.error ?? "Max 2 pictures allowed", "error");
       }
     };
     reader.readAsDataURL(file);
@@ -137,17 +130,17 @@ export function ChecklistManagerView() {
 
   return (
     <div className="space-y-4">
-      {/* Clean Single Top Bar */}
+      {/* Simple Top Filter Row */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={selectedDept}
             onChange={(e) => handleSelectDept(e.target.value as DepartmentCode)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#0B1F3A]"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-[#0B1F3A]"
           >
             {DEPARTMENTS.map((d) => (
               <option key={d.code} value={d.code}>
-                {d.code} — {d.label} ({state.checklists[d.code].questions.length} Qs)
+                {d.code} — {d.label} ({state.checklists[d.code].questions.length})
               </option>
             ))}
           </select>
@@ -155,7 +148,7 @@ export function ChecklistManagerView() {
           <select
             value={sectionFilter}
             onChange={(e) => setSectionFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700"
           >
             <option value="ALL">All Sections ({uniqueSections.length})</option>
             {uniqueSections.map((sec) => (
@@ -171,13 +164,13 @@ export function ChecklistManagerView() {
                 type="text"
                 value={metaCode}
                 onChange={(e) => setMetaCode(e.target.value)}
-                className="w-24 rounded border border-slate-300 px-2 py-1 font-mono text-xs"
+                className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-sm"
               />
               <input
                 type="text"
                 value={metaVersion}
                 onChange={(e) => setMetaVersion(e.target.value)}
-                className="w-24 rounded border border-slate-300 px-2 py-1 text-xs"
+                className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
               />
               <button
                 type="button"
@@ -185,16 +178,16 @@ export function ChecklistManagerView() {
                   updateChecklistMeta(selectedDept, metaCode, metaVersion);
                   setEditingMeta(false);
                 }}
-                className="rounded bg-emerald-600 p-1 text-white"
+                className="rounded-lg bg-emerald-600 p-1.5 text-white"
               >
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setEditingMeta(false)}
-                className="rounded bg-slate-200 p-1 text-slate-700"
+                className="rounded-lg bg-slate-200 p-1.5 text-slate-700"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
           ) : (
@@ -205,7 +198,7 @@ export function ChecklistManagerView() {
                 setMetaVersion(checklist.formVersion);
                 setEditingMeta(true);
               }}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
               {checklist.formCode} ({checklist.formVersion})
             </button>
@@ -215,36 +208,36 @@ export function ChecklistManagerView() {
         <button
           type="button"
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14335C]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Add Question
         </button>
       </div>
 
-      {/* Compact Reference Images Strip (Max 2) */}
+      {/* Simple Guide Pictures Row (up to 2) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-bold text-[#0B1F3A]">
-            Reference Images ({checklist.referenceImages.length}/2):
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-sm font-semibold text-[#0B1F3A]">
+            Guide Pictures ({checklist.referenceImages.length}/2):
           </span>
           {checklist.referenceImages.map((img, i) => (
             <div
               key={img.id}
-              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1"
+              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1"
             >
               <button
                 type="button"
                 onClick={() => setLightboxImage(img)}
                 className="text-xs font-medium text-[#0B1F3A] hover:underline"
               >
-                #{i + 1} {img.title}
+                Picture #{i + 1}: {img.title}
               </button>
               <button
                 type="button"
                 onClick={() => deleteReferenceImage(selectedDept, img.id)}
                 className="text-slate-400 hover:text-rose-600"
-                title="Remove image"
+                title="Remove picture"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -263,10 +256,10 @@ export function ChecklistManagerView() {
             type="button"
             disabled={checklist.referenceImages.length >= 2}
             onClick={() => addImageInputRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <ImagePlus className="h-3.5 w-3.5" />
-            Upload Image
+            Add Picture
           </button>
         </div>
       </div>
@@ -277,21 +270,21 @@ export function ChecklistManagerView() {
           onSubmit={handleAddQuestion}
           className="space-y-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4"
         >
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               type="text"
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               placeholder={`Code (e.g. ${selectedDept}-${checklist.questions.length + 1})`}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm"
             />
             <input
               type="text"
               list="section-suggestions"
               value={newSection}
               onChange={(e) => setNewSection(e.target.value)}
-              placeholder="Process Section *"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              placeholder="Section name *"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               required
             />
             <datalist id="section-suggestions">
@@ -299,62 +292,62 @@ export function ChecklistManagerView() {
                 <option key={sec} value={sec} />
               ))}
             </datalist>
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
               <input
                 type="checkbox"
                 checked={newCritical}
                 onChange={(e) => setNewCritical(e.target.checked)}
               />
-              Critical Item
+              Important / Must Pass
             </label>
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               type="text"
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}
-              placeholder="Checklist question *"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              placeholder="What to check? *"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
               required
             />
             <input
               type="text"
               value={newTolerance}
               onChange={(e) => setNewTolerance(e.target.value)}
-              placeholder="Specification / tolerance notes"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              placeholder="Normal limit / rule (e.g. 22–27°C)"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#0B1F3A] px-3.5 py-1 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#0B1F3A] px-4 py-1.5 text-sm font-semibold text-white"
             >
-              Save
+              Save Question
             </button>
           </div>
         </form>
       )}
 
-      {/* Section Tables */}
+      {/* Simple Section Tables */}
       <div className="space-y-3">
         {groupedQuestions.map(([sectionName, items]) => (
           <div
             key={sectionName}
             className="overflow-hidden rounded-xl border border-slate-200 bg-white"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2">
-              <span className="text-xs font-bold text-[#0B1F3A]">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-2.5">
+              <span className="text-sm font-bold text-[#0B1F3A]">
                 {sectionName}
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 {items.length} items
               </span>
             </div>
@@ -362,8 +355,8 @@ export function ChecklistManagerView() {
             <div className="divide-y divide-slate-100">
               {items.map((q) =>
                 editingQuestionId === q.id ? (
-                  <div key={q.id} className="space-y-2 bg-sky-50/40 p-3">
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <div key={q.id} className="space-y-2.5 bg-sky-50/40 p-4">
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       <input
                         type="text"
                         value={editDraft.code}
@@ -373,7 +366,7 @@ export function ChecklistManagerView() {
                             code: e.target.value,
                           }))
                         }
-                        className="rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs"
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm"
                       />
                       <input
                         type="text"
@@ -384,9 +377,9 @@ export function ChecklistManagerView() {
                             section: e.target.value,
                           }))
                         }
-                        className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
                       />
-                      <label className="flex items-center gap-2 text-xs">
+                      <label className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
                           checked={editDraft.critical}
@@ -397,7 +390,7 @@ export function ChecklistManagerView() {
                             }))
                           }
                         />
-                        Critical
+                        Must Pass
                       </label>
                     </div>
                     <input
@@ -409,7 +402,7 @@ export function ChecklistManagerView() {
                           question: e.target.value,
                         }))
                       }
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
                     />
                     <input
                       type="text"
@@ -420,13 +413,13 @@ export function ChecklistManagerView() {
                           tolerance: e.target.value,
                         }))
                       }
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
                     />
-                    <div className="flex justify-end gap-1.5">
+                    <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingQuestionId(null)}
-                        className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium"
                       >
                         Cancel
                       </button>
@@ -440,7 +433,7 @@ export function ChecklistManagerView() {
                           );
                           setEditingQuestionId(null);
                         }}
-                        className="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white"
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         Save
                       </button>
@@ -449,24 +442,24 @@ export function ChecklistManagerView() {
                 ) : (
                   <div
                     key={q.id}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-slate-50"
+                    className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50"
                   >
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-bold text-slate-500">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="font-mono text-xs font-bold text-slate-400">
                           {q.code}
                         </span>
                         <span className="font-semibold text-slate-900">
                           {q.question}
                         </span>
                         {q.critical && (
-                          <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
-                            Critical
+                          <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                            Key Check
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        {q.tolerance}
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Rule: {q.tolerance}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -483,8 +476,9 @@ export function ChecklistManagerView() {
                           });
                         }}
                         className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#0B1F3A]"
+                        title="Edit"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        <Edit3 className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
@@ -492,8 +486,9 @@ export function ChecklistManagerView() {
                           deleteChecklistQuestion(selectedDept, q.id)
                         }
                         className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                        title="Delete"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>

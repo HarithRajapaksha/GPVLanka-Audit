@@ -40,7 +40,7 @@ export function ProblemPhotoPicker({
       }
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : "Failed to attach images.",
+        err instanceof Error ? err.message : "Could not add photos.",
         "error"
       );
     } finally {
@@ -56,8 +56,8 @@ export function ProblemPhotoPicker({
   const openLightbox = (photo: ProblemPhoto, index: number) => {
     setPreviewPhoto({
       id: photo.id,
-      title: `Evidence Photo ${index + 1} — ${photo.name}`,
-      caption: `Attached on ${photo.addedAt}`,
+      title: `Photo ${index + 1} — ${photo.name}`,
+      caption: `Added on ${photo.addedAt}`,
       url: photo.url,
       uploadedAt: photo.addedAt,
     });
@@ -69,9 +69,9 @@ export function ProblemPhotoPicker({
     <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <Camera className="h-3.5 w-3.5 text-[#0B1F3A]" />
+          <Camera className="h-4 w-4 text-[#0B1F3A]" />
           <span className="text-xs font-semibold text-slate-700">
-            Evidence Pictures ({photos.length}/{MAX_PROBLEM_PHOTOS})
+            Add Photos ({photos.length}/{MAX_PROBLEM_PHOTOS})
           </span>
         </div>
 
@@ -88,18 +88,17 @@ export function ProblemPhotoPicker({
           type="button"
           disabled={remainingSlots <= 0 || isProcessing}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B1F3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#0B1F3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ImagePlus className="h-3.5 w-3.5 text-sky-700" />
           {isProcessing
-            ? "Processing..."
+            ? "Adding..."
             : remainingSlots <= 0
-              ? "5/5 Pictures Attached"
-              : `Add Pictures (${remainingSlots} left)`}
+              ? "5/5 Added"
+              : `Choose Photos (${remainingSlots} left)`}
         </button>
       </div>
 
-      {/* 5-Slot Thumbnail Grid */}
       <div className="grid grid-cols-5 gap-2">
         {Array.from({ length: MAX_PROBLEM_PHOTOS }).map((_, idx) => {
           const photo = photos[idx];
@@ -123,8 +122,8 @@ export function ProblemPhotoPicker({
                   type="button"
                   onClick={() => removePhoto(photo.id)}
                   className="absolute right-1 top-1 rounded-full bg-rose-600 p-0.5 text-white shadow-xs transition hover:bg-rose-700"
-                  title="Remove picture"
-                  aria-label={`Remove picture ${idx + 1}`}
+                  title="Remove photo"
+                  aria-label={`Remove photo ${idx + 1}`}
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -138,22 +137,17 @@ export function ProblemPhotoPicker({
               type="button"
               disabled={isProcessing}
               onClick={() => fileInputRef.current?.click()}
-              className="flex aspect-square flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-white/80 text-slate-400 transition hover:border-[#0B1F3A] hover:bg-white hover:text-[#0B1F3A]"
-              title={`Add picture ${idx + 1} of ${MAX_PROBLEM_PHOTOS}`}
+              className="flex aspect-square flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-white text-slate-400 transition hover:border-[#0B1F3A] hover:text-[#0B1F3A]"
+              title={`Add photo ${idx + 1}`}
             >
-              <ImagePlus className="h-3.5 w-3.5" />
-              <span className="mt-0.5 text-[9px] font-semibold">
-                Pic {idx + 1}
+              <ImagePlus className="h-4 w-4" />
+              <span className="mt-0.5 text-[10px] font-medium">
+                Photo {idx + 1}
               </span>
             </button>
           );
         })}
       </div>
-
-      <p className="mt-1.5 text-[10px] text-slate-500">
-        Attach up to 5 shop-floor evidence photos (click slots or select
-        multiple files at once).
-      </p>
 
       <ImageLightboxModal
         image={previewPhoto}
@@ -176,9 +170,9 @@ export function ProblemPhotoGallery({
 
   return (
     <div className={compact ? "mt-2" : "mt-3"}>
-      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-600">
         <Camera className="h-3.5 w-3.5 text-[#0B1F3A]" />
-        <span>Attached Evidence Pictures ({photos.length})</span>
+        <span>Photos ({photos.length})</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {photos.map((photo, idx) => (
@@ -188,8 +182,8 @@ export function ProblemPhotoGallery({
             onClick={() =>
               setPreviewPhoto({
                 id: photo.id,
-                title: `Evidence Picture #${idx + 1} — ${photo.name}`,
-                caption: `Uploaded ${photo.addedAt}`,
+                title: `Photo #${idx + 1} — ${photo.name}`,
+                caption: `Added ${photo.addedAt}`,
                 url: photo.url,
                 uploadedAt: photo.addedAt,
               })
@@ -197,7 +191,7 @@ export function ProblemPhotoGallery({
             className={`group relative overflow-hidden rounded-lg border border-slate-300 bg-white transition hover:border-[#0B1F3A] ${
               compact ? "h-14 w-14" : "h-20 w-24"
             }`}
-            title={`Click to enlarge ${photo.name}`}
+            title="Click to zoom"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

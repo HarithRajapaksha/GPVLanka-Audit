@@ -1,4 +1,4 @@
-import { AppView, User, UserRole } from "./types";
+import { AppView, DepartmentCode, User, UserRole } from "./types";
 
 /**
  * Audit Chief, Audit HOD, and Audit Manager are treated 100% equally
@@ -44,6 +44,10 @@ export function canLogProblems(role: UserRole): boolean {
   return isLeadershipRole(role) || isAuditorRole(role);
 }
 
+export function canDirectLogInProblemsPortal(role: UserRole): boolean {
+  return isLeadershipRole(role);
+}
+
 export function canSubmitSolution(role: UserRole): boolean {
   return (
     isLeadershipRole(role) ||
@@ -58,6 +62,23 @@ export function isReadOnlyEngineer(role: UserRole): boolean {
 
 export function requiresDepartment(role: UserRole): boolean {
   return isDepartmentUserRole(role);
+}
+
+export function canHaveMultipleDepartments(role: UserRole): boolean {
+  return role === "Department Head";
+}
+
+export function getUserDepartments(
+  user: Pick<User, "role" | "department" | "departments"> | null | undefined
+): DepartmentCode[] {
+  if (!user || !isDepartmentUserRole(user.role)) return [];
+  if (user.departments && user.departments.length > 0) {
+    return user.departments;
+  }
+  if (user.department) {
+    return [user.department];
+  }
+  return [];
 }
 
 export function getAllowedViewsForRole(role: UserRole): AppView[] {

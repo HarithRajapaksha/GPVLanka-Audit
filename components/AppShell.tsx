@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Factory,
-  LayoutDashboard,
+  Home,
   ListChecks,
   Lock,
   LogOut,
@@ -20,6 +20,7 @@ import { useAudit } from "@/context/AuditContext";
 import {
   getAllowedViewsForRole,
   getDefaultViewForUser,
+  getUserDepartments,
   isAuditorRole,
   isLeadershipRole,
   isReadOnlyEngineer,
@@ -36,20 +37,14 @@ import { UserManagementView } from "./UserManagementView";
 interface NavItemConfig {
   id: AppView;
   label: string;
-  auditorLabel?: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItemConfig[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "dashboard", label: "Home", icon: Home },
   { id: "schedule", label: "Schedule", icon: CalendarDays },
-  { id: "checklists", label: "Checklists", icon: ListChecks },
-  {
-    id: "auditor-workspace",
-    label: "Audit Form",
-    auditorLabel: "Run Audit",
-    icon: ClipboardCheck,
-  },
+  { id: "checklists", label: "Questions", icon: ListChecks },
+  { id: "auditor-workspace", label: "Do Audit", icon: ClipboardCheck },
   { id: "problems", label: "Problems", icon: AlertCircle },
   { id: "users", label: "Users", icon: Users },
 ];
@@ -86,8 +81,8 @@ export function AppShell() {
 
   if (!isHydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-xs font-medium text-slate-500">
-        Loading GPV Lanka Audit Portal...
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm font-medium text-slate-500">
+        Loading GPV Lanka Audit System...
       </div>
     );
   }
@@ -97,11 +92,11 @@ export function AppShell() {
       <>
         <LoginScreen />
         {toast && (
-          <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2.5 text-xs font-medium text-white shadow-lg">
+          <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2.5 text-sm font-medium text-white shadow-lg">
             <CheckCircle2 className="h-4 w-4 text-sky-300" />
             <span>{toast.message}</span>
             <button type="button" onClick={clearToast} className="ml-1">
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         )}
@@ -119,12 +114,12 @@ export function AppShell() {
   const activeNavConfig =
     NAV_ITEMS.find((n) => n.id === effectiveView) ?? visibleNavItems[0];
 
-  const getItemLabel = (item: NavItemConfig) =>
-    isAud && item.auditorLabel ? item.auditorLabel : item.label;
-
   const leadershipUsers = state.users.filter((u) => isLeadershipRole(u.role));
   const auditorUsers = state.users.filter((u) => isAuditorRole(u.role));
-  const deptUsers = state.users.filter((u) => Boolean(u.department));
+  const deptUsers = state.users.filter(
+    (u) => getUserDepartments(u).length > 0
+  );
+  const currentUserDepts = getUserDepartments(currentUser);
 
   const handleSelectDeptFromDashboard = (dept: DepartmentCode) => {
     setProblemsDeptFilter(dept);
@@ -148,19 +143,19 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen bg-slate-100 text-slate-900">
-      {/* Slim Corporate Sidebar */}
+      {/* Clean Sidebar */}
       <aside className="hidden w-56 shrink-0 flex-col bg-[#0B1F3A] text-white lg:flex">
         <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-            <Factory className="h-4 w-4 text-sky-300" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
+            <Factory className="h-5 w-5 text-sky-300" />
           </div>
           <div>
-            <div className="text-xs font-bold tracking-wide">GPV LANKA</div>
-            <div className="text-[10px] text-slate-300">Audit Portal</div>
+            <div className="text-sm font-bold">GPV Lanka</div>
+            <div className="text-xs text-slate-300">Audit System</div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-2.5">
+        <nav className="flex-1 space-y-1 p-3">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = effectiveView === item.id;
@@ -172,33 +167,35 @@ export function AppShell() {
                   if (item.id === "problems") setProblemsDeptFilter("ALL");
                   setActiveView(item.id);
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
                   active
-                    ? "bg-white/15 text-white"
+                    ? "bg-white/15 font-semibold text-white"
                     : "text-slate-300 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0 text-sky-300" />
-                <span>{getItemLabel(item)}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-3 text-xs">
-          <div className="mb-2 px-1">
+        <div className="border-t border-white/10 p-3.5 text-sm">
+          <div className="mb-2.5">
             <div className="truncate font-semibold text-white">
               {currentUser.name}
             </div>
-            <div className="text-[11px] text-slate-300">
+            <div className="text-xs text-slate-300">
               {currentUser.role}
-              {currentUser.department ? ` • ${currentUser.department}` : ""}
+              {currentUserDepts.length > 0
+                ? ` • ${currentUserDepts.join(", ")}`
+                : ""}
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -216,8 +213,8 @@ export function AppShell() {
             className="flex w-56 flex-col bg-[#0B1F3A] text-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
-              <span className="text-xs font-bold">GPV LANKA</span>
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+              <span className="text-sm font-bold">GPV Lanka</span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -226,7 +223,7 @@ export function AppShell() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 p-2.5">
+            <nav className="flex-1 space-y-1 p-3">
               {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = effectiveView === item.id;
@@ -239,12 +236,12 @@ export function AppShell() {
                       setActiveView(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium ${
                       active ? "bg-white/15 text-white" : "text-slate-300"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span>{getItemLabel(item)}</span>
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
@@ -253,7 +250,7 @@ export function AppShell() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-200"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-200"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
@@ -266,7 +263,7 @@ export function AppShell() {
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
@@ -276,12 +273,12 @@ export function AppShell() {
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <h1 className="text-base font-bold text-[#0B1F3A]">
-                {activeNavConfig ? getItemLabel(activeNavConfig) : "Portal"}
+              <h1 className="text-lg font-bold text-[#0B1F3A]">
+                {activeNavConfig ? activeNavConfig.label : "Home"}
               </h1>
               {isEngineer && (
-                <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-                  <Lock className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <Lock className="h-3.5 w-3.5" />
                   Read-Only Access — Engineer
                 </span>
               )}
@@ -292,36 +289,39 @@ export function AppShell() {
                 aria-label="Quick Role Switcher"
                 value={currentUser.id}
                 onChange={(e) => handleQuickSwitch(e.target.value)}
-                className="max-w-[220px] rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-[#0B1F3A] outline-none focus:border-[#0B1F3A]"
+                className="max-w-[230px] rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-[#0B1F3A] outline-none focus:border-[#0B1F3A]"
               >
-                <optgroup label="Audit Leadership (Equal Super-Admin)">
+                <optgroup label="Leadership (Full Access)">
                   {leadershipUsers.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.role} — {u.name}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Field Auditors">
+                <optgroup label="Auditors">
                   {auditorUsers.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.role} — {u.name}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Department Users (15 Depts)">
-                  {deptUsers.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.department} • {u.role.replace("Department ", "")} (
-                      {u.username})
-                    </option>
-                  ))}
+                <optgroup label="Departments">
+                  {deptUsers.map((u) => {
+                    const deptsLabel = getUserDepartments(u).join(", ");
+                    return (
+                      <option key={u.id} value={u.id}>
+                        {deptsLabel} — {u.role.replace("Department ", "")} (
+                        {u.username})
+                      </option>
+                    );
+                  })}
                 </optgroup>
               </select>
 
               {confirmReset ? (
-                <div className="flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1">
-                  <span className="text-[11px] font-semibold text-rose-800">
-                    Reset?
+                <div className="flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1">
+                  <span className="text-xs font-semibold text-rose-800">
+                    Reset all data?
                   </span>
                   <button
                     type="button"
@@ -329,14 +329,14 @@ export function AppShell() {
                       resetDemoData();
                       setConfirmReset(false);
                     }}
-                    className="rounded bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white"
+                    className="rounded bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white"
                   >
                     Yes
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px]"
+                    className="rounded border border-slate-300 bg-white px-2.5 py-0.5 text-xs"
                   >
                     No
                   </button>
@@ -345,17 +345,17 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
-                  Reset Demo Data
+                  Reset Demo
                 </button>
               )}
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1360px] flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 p-4 sm:p-6">
           {effectiveView === "dashboard" && isLeader && (
             <DashboardView
               onNavigate={setActiveView}
@@ -381,7 +381,7 @@ export function AppShell() {
 
       {toast && (
         <div
-          className={`fixed bottom-4 right-4 z-50 flex max-w-md items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold shadow-lg ${
+          className={`fixed bottom-4 right-4 z-50 flex max-w-md items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium shadow-lg ${
             toast.type === "error"
               ? "bg-rose-900 text-rose-50"
               : "bg-[#0B1F3A] text-white"
@@ -394,7 +394,7 @@ export function AppShell() {
             onClick={clearToast}
             className="ml-2 text-slate-300 hover:text-white"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
       )}

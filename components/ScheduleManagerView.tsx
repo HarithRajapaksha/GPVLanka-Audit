@@ -82,10 +82,10 @@ export function ScheduleManagerView() {
         state.yearlyPlan
       );
       replaceYearlyPlan(rows);
-      showToast(`Imported ${matchedCount} rows from "${file.name}".`);
+      showToast(`Loaded ${matchedCount} rows from "${file.name}".`);
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : "Failed to import Excel file.",
+        err instanceof Error ? err.message : "Could not read that Excel file.",
         "error"
       );
     } finally {
@@ -102,10 +102,10 @@ export function ScheduleManagerView() {
         selectedWeekKey
       );
       replaceWeekSlots(selectedWeekKey, slots);
-      showToast(`Imported ${importedCount} slots into ${selectedWeekKey}.`);
+      showToast(`Loaded ${importedCount} audit days from "${file.name}".`);
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : "Failed to import weekly Excel.",
+        err instanceof Error ? err.message : "Could not read that Excel file.",
         "error"
       );
     } finally {
@@ -115,30 +115,30 @@ export function ScheduleManagerView() {
 
   return (
     <div className="space-y-4">
-      {/* Compact Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
+      {/* Simple Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="inline-flex rounded-lg bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setActiveTab("weekly")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition ${
               activeTab === "weekly"
                 ? "bg-[#0B1F3A] text-white"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Weekly (Mon–Sat)
+            This Week (Mon–Sat)
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("yearly")}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition ${
               activeTab === "yearly"
                 ? "bg-[#0B1F3A] text-white"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Yearly Plan (.xlsx)
+            Yearly Plan (Excel)
           </button>
         </div>
 
@@ -147,11 +147,11 @@ export function ScheduleManagerView() {
             <select
               value={selectedWeekKey}
               onChange={(e) => setSelectedWeekKey(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1F3A]"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0B1F3A]"
             >
               {DEMO_WEEKS.map((w) => (
                 <option key={w.weekKey} value={w.weekKey}>
-                  {w.label} ({w.dateRange})
+                  {w.label}
                 </option>
               ))}
             </select>
@@ -166,27 +166,27 @@ export function ScheduleManagerView() {
             <button
               type="button"
               onClick={() => weeklyFileInputRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              <Upload className="h-3.5 w-3.5" />
-              Import .xlsx
+              <Upload className="h-4 w-4" />
+              Upload Excel
             </button>
             <button
               type="button"
               onClick={() =>
                 exportWeeklyScheduleToExcel(state.weeklySchedules, selectedWeekKey)
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              <Download className="h-3.5 w-3.5" />
-              Export .xlsx
+              <Download className="h-4 w-4" />
+              Download Excel
             </button>
             <button
               type="button"
               onClick={() => randomizeWeekSchedule(selectedWeekKey)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#14335C]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
             >
-              <Shuffle className="h-3.5 w-3.5 text-sky-300" />
+              <Shuffle className="h-4 w-4 text-sky-300" />
               Generate Random Weekly Schedule
             </button>
           </div>
@@ -202,26 +202,26 @@ export function ScheduleManagerView() {
             <button
               type="button"
               onClick={downloadYearlyTemplateExcel}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Template .xlsx
+              <FileSpreadsheet className="h-4 w-4" />
+              Excel Template
             </button>
             <button
               type="button"
               onClick={() => yearlyFileInputRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              <Upload className="h-3.5 w-3.5" />
-              Import .xlsx
+              <Upload className="h-4 w-4" />
+              Upload Excel
             </button>
             <button
               type="button"
               onClick={() => exportYearlyPlanToExcel(state.yearlyPlan, "2026")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#14335C]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14335C]"
             >
-              <Download className="h-3.5 w-3.5 text-sky-300" />
-              Export Yearly .xlsx
+              <Download className="h-4 w-4 text-sky-300" />
+              Download Excel
             </button>
           </div>
         )}
@@ -230,11 +230,11 @@ export function ScheduleManagerView() {
       {activeTab === "weekly" ? (
         <>
           {overlapDays.length > 0 && (
-            <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                Same-day department overlap on{" "}
-                <strong>{overlapDays.join(", ")}</strong>. Pick different
+                Same department picked twice on{" "}
+                <strong>{overlapDays.join(", ")}</strong>. Choose different
                 departments or click Generate Random Weekly Schedule.
               </span>
             </div>
@@ -242,27 +242,27 @@ export function ScheduleManagerView() {
 
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="overflow-x-auto">
-              <table className="min-w-full border-collapse text-left text-xs">
+              <table className="min-w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600">
-                    <th className="w-32 border-r border-slate-200 px-3.5 py-2.5">
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
+                    <th className="w-36 border-r border-slate-200 px-4 py-3">
                       Auditor
                     </th>
                     {DAYS_OF_WEEK.map((day) => (
                       <th
                         key={day}
-                        className="min-w-[155px] border-r border-slate-200 px-3 py-2.5 last:border-r-0"
+                        className="min-w-[160px] border-r border-slate-200 px-3 py-3 last:border-r-0"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-[#0B1F3A]">{day}</span>
                           {selectedWeekKey === CURRENT_WEEK_KEY &&
                             day === "Mon" && (
-                              <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                              <span className="rounded bg-sky-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
                                 TODAY
                               </span>
                             )}
                         </div>
-                        <div className="font-mono text-[10px] font-normal text-slate-400">
+                        <div className="font-mono text-[11px] font-normal text-slate-400">
                           {weekMeta.dates[day]}
                         </div>
                       </th>
@@ -276,11 +276,11 @@ export function ScheduleManagerView() {
                     );
                     return (
                       <tr key={auditorSlot}>
-                        <td className="border-r border-slate-200 bg-slate-50/70 px-3.5 py-3">
+                        <td className="border-r border-slate-200 bg-slate-50/70 px-4 py-3.5">
                           <div className="font-bold text-[#0B1F3A]">
                             {auditorSlot}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-xs text-slate-500">
                             {auditorUser?.name}
                           </div>
                         </td>
@@ -309,7 +309,7 @@ export function ScheduleManagerView() {
                                           .value as DepartmentCode,
                                       })
                                     }
-                                    className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#0B1F3A]"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-[#0B1F3A]"
                                   >
                                     {DEPARTMENTS.map((d) => (
                                       <option key={d.code} value={d.code}>
@@ -325,13 +325,11 @@ export function ScheduleManagerView() {
                                           .value as ScheduleSlotStatus,
                                       })
                                     }
-                                    className="w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700"
+                                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
                                   >
-                                    <option value="Scheduled">Scheduled</option>
-                                    <option value="In Progress">
-                                      In Progress
-                                    </option>
-                                    <option value="Completed">Completed</option>
+                                    <option value="Scheduled">Planned</option>
+                                    <option value="In Progress">Doing</option>
+                                    <option value="Completed">Done</option>
                                   </select>
                                 </div>
                               ) : (
@@ -351,9 +349,9 @@ export function ScheduleManagerView() {
       ) : (
         <div className="space-y-3">
           {editingCell && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm">
               <span className="font-bold text-[#0B1F3A]">
-                {editingCell.dept} — {editingCell.month}:
+                Set {editingCell.dept} ({editingCell.month}):
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {YEARLY_STATUS_CYCLE.map((statusOption) => (
@@ -365,7 +363,7 @@ export function ScheduleManagerView() {
                         status: statusOption,
                       })
                     }
-                    className="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     {statusOption}
                   </button>
@@ -373,7 +371,7 @@ export function ScheduleManagerView() {
                 <button
                   type="button"
                   onClick={() => setEditingCell(null)}
-                  className="rounded bg-[#0B1F3A] px-2.5 py-1 text-[11px] font-semibold text-white"
+                  className="rounded-md bg-[#0B1F3A] px-3 py-1 text-xs font-semibold text-white"
                 >
                   Done
                 </button>
@@ -385,14 +383,14 @@ export function ScheduleManagerView() {
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-[#0B1F3A] text-[11px] font-semibold text-white">
-                    <th className="sticky left-0 z-10 w-40 border-r border-slate-700 bg-[#0B1F3A] px-3 py-2.5">
+                  <tr className="border-b border-slate-200 bg-[#0B1F3A] text-xs font-semibold text-white">
+                    <th className="sticky left-0 z-10 w-44 border-r border-slate-700 bg-[#0B1F3A] px-3.5 py-3">
                       Department
                     </th>
                     {MONTHS.map((m) => (
                       <th
                         key={m}
-                        className="min-w-[74px] border-r border-slate-700 px-1.5 py-2.5 text-center last:border-r-0"
+                        className="min-w-[76px] border-r border-slate-700 px-1.5 py-3 text-center last:border-r-0"
                       >
                         {m}
                       </th>
@@ -402,11 +400,11 @@ export function ScheduleManagerView() {
                 <tbody className="divide-y divide-slate-200">
                   {state.yearlyPlan.map((row) => (
                     <tr key={row.department} className="hover:bg-slate-50/70">
-                      <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3 py-2">
-                        <div className="font-mono font-bold text-[#0B1F3A]">
+                      <td className="sticky left-0 z-10 border-r border-slate-200 bg-white px-3.5 py-2.5">
+                        <div className="font-mono text-sm font-bold text-[#0B1F3A]">
                           {row.department}
                         </div>
-                        <div className="truncate text-[10px] text-slate-400">
+                        <div className="truncate text-[11px] text-slate-400">
                           {DEPARTMENT_MAP[row.department]?.label}
                         </div>
                       </td>
